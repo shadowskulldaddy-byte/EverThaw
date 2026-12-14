@@ -267,8 +267,8 @@ void AEverthawPlayerController::TickPaused()
 
 void AEverthawPlayerController::TickPlaying(float DeltaTime)
 {
-	AEverthawCharacter* Character = GetPawn<AEverthawCharacter>();
-	if (!Character)
+	AEverthawCharacter* ControlledCharacter = GetPawn<AEverthawCharacter>();
+	if (!ControlledCharacter)
 	{
 		return;
 	}
@@ -298,9 +298,9 @@ void AEverthawPlayerController::TickPlaying(float DeltaTime)
 
 	// Zones are finite islands. Anyone who gets off the edge of the world
 	// is politely returned to the landing instead of falling forever.
-	if (Character->GetActorLocation().Z < -600.0)
+	if (ControlledCharacter->GetActorLocation().Z < -600.0)
 	{
-		Character->SetActorLocation(
+		ControlledCharacter->SetActorLocation(
 			EverthawData::ZoneSpawn(CurrentZoneIndex), false, nullptr, ETeleportType::TeleportPhysics);
 		ShowToast(TEXT("The season returns you to the landing."));
 	}
@@ -310,8 +310,8 @@ void AEverthawPlayerController::TickPlaying(float DeltaTime)
 	float MouseX = 0.0f;
 	float MouseY = 0.0f;
 	GetInputMouseDelta(MouseX, MouseY);
-	Character->AddControllerYawInput(MouseX);
-	Character->AddControllerPitchInput(MouseY);
+	ControlledCharacter->AddControllerYawInput(MouseX);
+	ControlledCharacter->AddControllerPitchInput(MouseY);
 
 	// Arrow keys turn the camera too, for trackpads and for Play In Editor
 	// sessions where the mouse is not captured yet.
@@ -343,10 +343,10 @@ void AEverthawPlayerController::TickPlaying(float DeltaTime)
 	if (IsInputKeyDown(EKeys::A)) { Move -= Right; }
 	if (!Move.IsNearlyZero())
 	{
-		Character->AddMovementInput(Move.GetSafeNormal(), 1.0f);
+		ControlledCharacter->AddMovementInput(Move.GetSafeNormal(), 1.0f);
 	}
 
-	if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
+	if (UCharacterMovementComponent* Movement = ControlledCharacter->GetCharacterMovement())
 	{
 		const bool bSprint = IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift);
 		Movement->MaxWalkSpeed = bSprint ? 880.0f : 520.0f;
@@ -354,7 +354,7 @@ void AEverthawPlayerController::TickPlaying(float DeltaTime)
 
 	if (WasInputKeyJustPressed(EKeys::SpaceBar))
 	{
-		Character->Jump();
+		ControlledCharacter->Jump();
 	}
 	if (WasInputKeyJustPressed(EKeys::E))
 	{
@@ -873,15 +873,15 @@ void AEverthawPlayerController::ContinueSavedCharacter()
 
 void AEverthawPlayerController::EnterWorld()
 {
-	if (AEverthawCharacter* Character = GetPawn<AEverthawCharacter>())
+	if (AEverthawCharacter* ControlledCharacter = GetPawn<AEverthawCharacter>())
 	{
 		if (bPendingLocationSet)
 		{
 			FVector Location = PendingLocation;
 			// Never resume inside the dock, whatever an old save says.
 			Location.Z = FMath::Max(Location.Z, 140.0);
-			Character->SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
-			Character->SetActorRotation(FRotator(0.0, PendingYaw, 0.0));
+			ControlledCharacter->SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
+			ControlledCharacter->SetActorRotation(FRotator(0.0, PendingYaw, 0.0));
 			bPendingLocationSet = false;
 		}
 		SetControlRotation(FRotator(-12.0, PendingYaw, 0.0));
@@ -950,9 +950,9 @@ void AEverthawPlayerController::RefreshSavePresence()
 
 void AEverthawPlayerController::ApplyCloakColor()
 {
-	if (AEverthawCharacter* Character = GetPawn<AEverthawCharacter>())
+	if (AEverthawCharacter* ControlledCharacter = GetPawn<AEverthawCharacter>())
 	{
-		Character->SetCloakColor(EverthawData::GetCloak(CloakIndex).Color);
+		ControlledCharacter->SetCloakColor(EverthawData::GetCloak(CloakIndex).Color);
 	}
 }
 
@@ -960,9 +960,9 @@ void AEverthawPlayerController::RefreshQuestVisuals()
 {
 	if (UWorld* World = GetWorld())
 	{
-		if (AEverthawGameMode* GameMode = World->GetAuthGameMode<AEverthawGameMode>())
+		if (AEverthawGameMode* Mode = World->GetAuthGameMode<AEverthawGameMode>())
 		{
-			GameMode->RefreshQuestVisuals();
+			Mode->RefreshQuestVisuals();
 		}
 	}
 }
@@ -1217,9 +1217,9 @@ void AEverthawPlayerController::TickWaitingRoom()
 	}
 	Health = static_cast<float>(GetMaxHealth());
 	Resource = 100.0f;
-	if (APawn* Player = GetPawn())
+	if (APawn* ControlledPawn = GetPawn())
 	{
-		Player->SetActorLocation(EverthawData::ZoneSpawn(CurrentZoneIndex),
+		ControlledPawn->SetActorLocation(EverthawData::ZoneSpawn(CurrentZoneIndex),
 			false, nullptr, ETeleportType::TeleportPhysics);
 	}
 	if (AEverthawGameMode* Mode = GameMode())
