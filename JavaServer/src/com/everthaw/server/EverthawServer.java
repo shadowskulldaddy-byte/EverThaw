@@ -31,11 +31,15 @@ import java.util.regex.Pattern;
  * Everthaw — The City That Borrowed Summer: authoritative session service.
  *
  * <p>Solmere bought 300 years of eternal spring from Winter, and the loan is
- * due. This is the backend <em>foundation</em> for its Thawwardens: accounts,
- * characters, sessions and global chat over TCP, newline-delimited JSON
- * (see PROTOCOL.md). It is deliberately not a complete MMO — no world
- * simulation, movement, combat or quests live here yet, and the Unreal client
- * slice in this package plays offline until it is wired to this protocol.
+ * due. Version 0.2 is the authoritative <em>session</em> layer for its
+ * Thawwardens: accounts, characters, character selection and entering the
+ * world, validated zone/position checkpoints, quest state, inventory,
+ * presence, and global/zone chat over TCP, newline-delimited JSON (see
+ * PROTOCOL.md). The server owns the rules and the record — XP, thawmarks,
+ * health, rewards and level-ups are computed here, never accepted from a
+ * client — but it is still deliberately not a complete MMO: there is no
+ * world simulation, so combat, collision and quest-progress <em>claims</em>
+ * remain client-side and trusted until a world server exists.
  *
  * <p>Plain Java 17+, no external dependencies. Thread per client from a
  * cached executor; all account state is guarded by {@link Database}.
@@ -49,8 +53,10 @@ import java.util.regex.Pattern;
 public final class EverthawServer implements AutoCloseable {
 
     public static final String SERVER_NAME = "Everthaw";
-    public static final String VERSION = "0.1.0";
-    public static final int PROTOCOL_VERSION = 1;
+    public static final String VERSION = "0.2.0";
+    public static final int PROTOCOL_VERSION = 2;
+    /** Protocol 2 is additive: every version 1 op still works unchanged. */
+    public static final List<Integer> COMPATIBLE_PROTOCOL_VERSIONS = List.of(1, 2);
     public static final int DEFAULT_PORT = 7777;
     static final int MAX_LINE_CHARS = 8192;
 
@@ -89,6 +95,11 @@ public final class EverthawServer implements AutoCloseable {
         log(SERVER_NAME + " " + VERSION + " listening on " + bindAddress + ":" + port()
                 + " (protocol " + PROTOCOL_VERSION + ", " + database.accountCount()
                 + " account(s), data " + database.file() + ")");
+        if (database.loadedVersion() < Database.DATA_VERSION) {
+            log("Data file is version " + database.loadedVersion() + "; it will be "
+                    + "migrated to version " + Database.DATA_VERSION
+                    + " on the first change (one-way - keep a backup).");
+        }
         if (!"127.0.0.1".equals(bindAddress) && !"localhost".equals(bindAddress)) {
             log("WARNING: bound beyond localhost with NO TLS. Passwords cross the "
                     + "network in clear text. Trusted LAN development only.");
@@ -121,6 +132,11 @@ public final class EverthawServer implements AutoCloseable {
         }
         for (Session s : sessions) {
             s.closeQuietly();
+        }
+        try {
+            database.saveIfDirty(); // last position checkpoints survive shutdown
+        } catch (IOException e) {
+            log("Final save failed: " + e.getMessage());
         }
         executor.shutdownNow();
         log("Stopped. Winter keeps the ledger until next time.");
@@ -172,6 +188,8 @@ public final class EverthawServer implements AutoCloseable {
         private final Runnable closer;
         private BufferedWriter out;
         private volatile Database.Account account; // null until login
+        private volatile Database.Character character; // null until selected
+        private volatile boolean inWorld; // present in a zone, visible to others
         private boolean quitRequested;
 
         Session(InputStream rawIn, OutputStream rawOut, String peer, Runnable closer) {
@@ -207,6 +225,7 @@ public final class EverthawServer implements AutoCloseable {
                     log("Session " + peer + " ended: " + e.getMessage());
                 }
             } finally {
+                leaveWorldQuietly(); // notify the zone and persist, however we ended
                 sessions.remove(this);
                 closeQuietly();
                 log("Disconnected: " + peer
@@ -241,6 +260,9 @@ public final class EverthawServer implements AutoCloseable {
                 response = dispatch(op, request);
             } catch (Database.Rejected e) {
                 response = error(op, e.code, e.getMessage());
+                if (e.details != null) {
+                    response.putAll(e.details); // e.g. the server's position, to snap back to
+                }
             } catch (IOException e) {
                 log("Persistence failure during '" + op + "': " + e.getMessage());
                 response = error(op, "server_error", "The server could not save that change.");
@@ -265,8 +287,23 @@ public final class EverthawServer implements AutoCloseable {
                 case "ping" -> ping(req);
                 case "register" -> register(req);
                 case "login" -> login(req);
+                case "catalog" -> catalog();
                 case "create_character" -> createCharacter(req);
                 case "list_characters" -> listCharacters();
+                case "select_character" -> selectCharacter(req);
+                case "enter_world" -> enterWorld(req);
+                case "leave_world" -> leaveWorld();
+                case "character_state" -> characterState(req);
+                case "save_character" -> saveCharacter();
+                case "presence" -> presence(req);
+                case "position_update" -> positionUpdate(req);
+                case "change_zone" -> changeZone(req);
+                case "quest_accept" -> questAccept(req);
+                case "quest_progress" -> questProgress(req);
+                case "quest_complete" -> questComplete(req);
+                case "quest_abandon" -> questAbandon(req);
+                case "item_use" -> itemUse(req);
+                case "item_discard" -> itemDiscard(req);
                 case "chat" -> chat(req);
                 case "logout" -> logout();
                 case "quit" -> quit();
@@ -283,8 +320,20 @@ public final class EverthawServer implements AutoCloseable {
             r.put("protocolVersion", PROTOCOL_VERSION);
             r.put("motd", "Solmere bought 300 years of eternal spring from Winter. "
                     + "The loan is due, Thawwarden.");
+            r.put("compatibleProtocolVersions",
+                    new ArrayList<Object>(COMPATIBLE_PROTOCOL_VERSIONS));
             r.put("classes", new ArrayList<Object>(Database.CLASSES));
-            r.put("startZone", Database.START_ZONE);
+            r.put("classIds", new ArrayList<Object>(Database.CLASS_IDS));
+            List<Object> zones = new ArrayList<>();
+            for (GameData.Zone zone : GameData.ZONES) {
+                Map<String, Object> z = Json.obj();
+                z.put("id", zone.id());
+                z.put("name", zone.name());
+                zones.add(z);
+            }
+            r.put("zones", zones);
+            r.put("startZoneId", Database.START_ZONE_ID);
+            r.put("startZone", Database.START_ZONE); // v1 clients
             return r;
         }
 
@@ -359,7 +408,7 @@ public final class EverthawServer implements AutoCloseable {
             log("Logged in: " + found.username);
             Map<String, Object> r = ok("login");
             r.put("username", found.username);
-            r.put("characterCount", database.charactersOf(found).size());
+            r.put("characterCount", database.characterCount(found));
             return r;
         }
 
@@ -370,6 +419,9 @@ public final class EverthawServer implements AutoCloseable {
             }
             String name = Json.str(req, "name");
             String className = Json.str(req, "className");
+            if (className == null) {
+                className = Json.str(req, "classId"); // "stormscribe" works too
+            }
             if (className == null) {
                 className = Json.str(req, "class"); // accepted alias
             }
@@ -391,7 +443,7 @@ public final class EverthawServer implements AutoCloseable {
             log("Character created: " + character.name() + " the " + character.className()
                     + " (" + account.username + ")");
             Map<String, Object> r = ok("create_character");
-            r.put("character", character.toJson());
+            r.put("character", database.snapshot(character));
             return r;
         }
 
@@ -399,12 +451,368 @@ public final class EverthawServer implements AutoCloseable {
             if (account == null) {
                 return notAuthenticated("list_characters");
             }
-            List<Object> list = new ArrayList<>();
-            for (Database.Character c : database.charactersOf(account)) {
-                list.add(c.toJson());
-            }
             Map<String, Object> r = ok("list_characters");
-            r.put("characters", list);
+            r.put("characters", new ArrayList<Object>(database.characterSnapshots(account)));
+            return r;
+        }
+
+        /** The server-defined data the client builds its UI from. No auth, like hello. */
+        private Map<String, Object> catalog() {
+            Map<String, Object> r = ok("catalog");
+            r.put("protocolVersion", PROTOCOL_VERSION);
+            List<Object> zones = new ArrayList<>();
+            GameData.ZONES.forEach(z -> zones.add(z.toJson()));
+            r.put("zones", zones);
+            List<Object> quests = new ArrayList<>();
+            GameData.QUESTS.forEach(q -> quests.add(q.toJson()));
+            r.put("quests", quests);
+            List<Object> items = new ArrayList<>();
+            GameData.ITEMS.forEach(i -> items.add(i.toJson()));
+            r.put("items", items);
+            r.put("gameDataVersion", GameData.GAME_DATA_VERSION);
+            r.put("maxLevel", GameData.MAX_LEVEL);
+            r.put("maxInventoryStacks", GameData.MAX_INVENTORY_STACKS);
+            return r;
+        }
+
+        // ------------------------------------------- session state (protocol 2)
+
+        private Database.Account requireAccount() throws Database.Rejected {
+            if (account == null) {
+                throw new Database.Rejected("not_authenticated", "Log in first.");
+            }
+            return account;
+        }
+
+        private Database.Character requireSelected() throws Database.Rejected {
+            requireAccount();
+            if (character == null) {
+                throw new Database.Rejected("no_character_selected",
+                        "Select a character first.");
+            }
+            return character;
+        }
+
+        private Database.Character requireInWorld() throws Database.Rejected {
+            Database.Character selected = requireSelected();
+            if (!inWorld) {
+                throw new Database.Rejected("not_in_world", "Enter the world first.");
+            }
+            return selected;
+        }
+
+        private Database.Character findOwnCharacter(String name) throws Database.Rejected {
+            Database.Character found = name == null ? null
+                    : database.findCharacter(requireAccount(), name.trim());
+            if (found == null) {
+                throw new Database.Rejected("character_not_found",
+                        "This account has no character with that name.");
+            }
+            return found;
+        }
+
+        private Map<String, Object> selectCharacter(Map<String, Object> req)
+                throws Database.Rejected {
+            requireAccount();
+            if (inWorld) {
+                throw new Database.Rejected("already_in_world",
+                        "Leave the world before selecting another character.");
+            }
+            character = findOwnCharacter(Json.str(req, "name"));
+            Map<String, Object> r = ok("select_character");
+            r.put("character", database.snapshot(character));
+            return r;
+        }
+
+        /**
+         * Become present in the character's saved zone. An optional
+         * {@code name} selects first, so a client can go from character
+         * select to in-world in one request. The reply carries the full
+         * character state and who else is in the zone; the zone is told.
+         */
+        private Map<String, Object> enterWorld(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            requireAccount();
+            if (inWorld) {
+                throw new Database.Rejected("already_in_world", "Already in the world.");
+            }
+            if (Json.str(req, "name") != null) {
+                character = findOwnCharacter(Json.str(req, "name"));
+            }
+            Database.Character selected = requireSelected();
+            database.enterWorld(selected);
+            inWorld = true;
+            String zoneId = database.zoneIdOf(selected);
+            log(selected.name() + " entered " + zoneId + " (" + account.username + ")");
+            notifyZone(zoneId, presenceEvent("entered", database.presenceJson(selected)));
+            Map<String, Object> r = ok("enter_world");
+            r.put("character", database.snapshot(selected));
+            r.put("zoneId", zoneId);
+            r.put("players", playersIn(zoneId));
+            r.put("time", System.currentTimeMillis());
+            return r;
+        }
+
+        private Map<String, Object> leaveWorld() throws Database.Rejected, IOException {
+            Database.Character selected = requireInWorld();
+            String zoneId = database.zoneIdOf(selected);
+            Map<String, Object> was = database.presenceJson(selected);
+            inWorld = false;
+            database.saveNow();
+            notifyZone(zoneId, presenceEvent("left", was));
+            log(selected.name() + " left " + zoneId);
+            Map<String, Object> r = ok("leave_world");
+            r.put("character", database.snapshot(selected));
+            return r;
+        }
+
+        /** Disconnect/logout cleanup: same notify-and-persist, but never throws. */
+        private void leaveWorldQuietly() {
+            if (inWorld && character != null) {
+                String zoneId = database.zoneIdOf(character);
+                Map<String, Object> was = database.presenceJson(character);
+                inWorld = false;
+                notifyZone(zoneId, presenceEvent("left", was));
+            }
+            try {
+                database.saveIfDirty();
+            } catch (IOException e) {
+                log("Save on disconnect failed: " + e.getMessage());
+            }
+        }
+
+        private Map<String, Object> characterState(Map<String, Object> req)
+                throws Database.Rejected {
+            Database.Character target = Json.str(req, "name") != null
+                    ? findOwnCharacter(Json.str(req, "name")) : requireSelected();
+            Map<String, Object> r = ok("character_state");
+            r.put("character", database.snapshot(target));
+            r.put("inWorld", inWorld && target == character);
+            return r;
+        }
+
+        /** Explicit flush, e.g. before the client quits or a cutscene. */
+        private Map<String, Object> saveCharacter() throws Database.Rejected, IOException {
+            Database.Character selected = requireSelected();
+            database.saveNow();
+            Map<String, Object> r = ok("save_character");
+            r.put("character", database.snapshot(selected));
+            r.put("time", System.currentTimeMillis());
+            return r;
+        }
+
+        private Map<String, Object> presence(Map<String, Object> req)
+                throws Database.Rejected {
+            requireAccount();
+            String scope = Json.str(req, "scope");
+            if (scope == null) {
+                scope = "all";
+            }
+            List<Object> players;
+            Map<String, Object> r = ok("presence");
+            if ("zone".equals(scope)) {
+                String zoneId = database.zoneIdOf(requireInWorld());
+                players = playersIn(zoneId);
+                r.put("zoneId", zoneId);
+            } else if ("all".equals(scope)) {
+                players = playersIn(null);
+            } else {
+                throw new Database.Rejected("invalid_scope",
+                        "Scope must be \"all\" or \"zone\".");
+            }
+            r.put("scope", scope);
+            r.put("players", players);
+            r.put("count", players.size());
+            return r;
+        }
+
+        /** In-world characters, in one zone or everywhere. Includes the caller. */
+        private List<Object> playersIn(String zoneId) {
+            List<Object> players = new ArrayList<>();
+            for (Session s : sessions) {
+                Database.Character c = s.character;
+                if (s.inWorld && c != null
+                        && (zoneId == null || zoneId.equals(database.zoneIdOf(c)))) {
+                    players.add(database.presenceJson(c));
+                }
+            }
+            return players;
+        }
+
+        private static Map<String, Object> presenceEvent(String type,
+                                                         Map<String, Object> player) {
+            Map<String, Object> event = ok("presence");
+            event.put("event", true);
+            event.put("type", type); // "entered" or "left"
+            event.put("zoneId", player.get("zoneId"));
+            event.put("player", player);
+            event.put("time", System.currentTimeMillis());
+            return event;
+        }
+
+        /** Send an event to every other in-world session in a zone. */
+        private int notifyZone(String zoneId, Map<String, Object> event) {
+            int delivered = 0;
+            for (Session s : sessions) {
+                Database.Character c = s.character;
+                if (s != this && s.inWorld && c != null
+                        && zoneId.equals(database.zoneIdOf(c))) {
+                    try {
+                        s.send(event);
+                        delivered++;
+                    } catch (IOException e) {
+                        s.closeQuietly(); // dead peer; its own thread cleans up
+                    }
+                }
+            }
+            return delivered;
+        }
+
+        // ------------------------------------------------------ zone / position
+
+        private Map<String, Object> positionUpdate(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Database.Character selected = requireInWorld();
+            String claimedZone = Json.str(req, "zoneId");
+            if (claimedZone != null && !claimedZone.equals(database.zoneIdOf(selected))) {
+                throw new Database.Rejected("zone_mismatch",
+                        "You are in " + database.zoneIdOf(selected)
+                                + "; use change_zone to move zones.");
+            }
+            double[] position = readPosition(req);
+            if (position == null) {
+                throw new Database.Rejected("invalid_position",
+                        "Send position {x, y, z, yaw} in Unreal centimetres.");
+            }
+            Map<String, Object> r = ok("position_update");
+            r.putAll(database.updatePosition(selected,
+                    position[0], position[1], position[2], position[3]));
+            return r;
+        }
+
+        private Map<String, Object> changeZone(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Database.Character selected = requireInWorld();
+            GameData.Zone zone = GameData.zoneById(Json.str(req, "zoneId"));
+            if (zone == null && Json.str(req, "zone") != null) {
+                zone = GameData.zoneByName(Json.str(req, "zone"));
+            }
+            if (zone == null) {
+                throw new Database.Rejected("unknown_zone", "Zone must be one of: "
+                        + String.join(", ", GameData.ZONES.stream()
+                                .map(GameData.Zone::id).toList()) + ".");
+            }
+            String oldZoneId = database.zoneIdOf(selected);
+            if (zone.id().equals(oldZoneId)) {
+                throw new Database.Rejected("already_in_zone",
+                        "Already in " + zone.name() + ".");
+            }
+            Map<String, Object> was = database.presenceJson(selected);
+            // Entry position is optional; without one the zone spawn is used.
+            double[] entry = req.containsKey("position") || req.containsKey("x")
+                    ? readPosition(req) : null;
+            if ((req.containsKey("position") || req.containsKey("x")) && entry == null) {
+                throw new Database.Rejected("invalid_position",
+                        "Send position {x, y, z, yaw} in Unreal centimetres, or omit it.");
+            }
+            Map<String, Object> r = ok("change_zone");
+            r.putAll(database.changeZone(selected, zone, entry));
+            notifyZone(oldZoneId, presenceEvent("left", was));
+            notifyZone(zone.id(), presenceEvent("entered", database.presenceJson(selected)));
+            log(selected.name() + " moved " + oldZoneId + " -> " + zone.id());
+            r.put("players", playersIn(zone.id()));
+            r.put("character", database.snapshot(selected));
+            return r;
+        }
+
+        /**
+         * {@code {"position":{"x":..,"y":..,"z":..,"yaw":..}}}, or the same
+         * fields flat. Yaw is optional and normalised to (-180, 180].
+         * Null if anything required is missing or not a finite number.
+         */
+        @SuppressWarnings("unchecked")
+        private static double[] readPosition(Map<String, Object> req) {
+            Map<String, Object> source = req.get("position") instanceof Map
+                    ? (Map<String, Object>) req.get("position") : req;
+            Double x = finiteNumber(source.get("x"));
+            Double y = finiteNumber(source.get("y"));
+            Double z = finiteNumber(source.get("z"));
+            Double yaw = source.containsKey("yaw") ? finiteNumber(source.get("yaw")) : 0.0;
+            if (x == null || y == null || z == null || yaw == null) {
+                return null;
+            }
+            double normalisedYaw = ((yaw + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+            return new double[] {x, y, z, normalisedYaw == -180.0 ? 180.0 : normalisedYaw};
+        }
+
+        private static Double finiteNumber(Object v) {
+            return v instanceof Number n && Double.isFinite(n.doubleValue())
+                    ? n.doubleValue() : null;
+        }
+
+        /** Integral field, or null if absent / not a whole number. */
+        private static Integer intField(Map<String, Object> req, String key) {
+            if (req.get(key) instanceof Number n
+                    && n.doubleValue() == Math.rint(n.doubleValue())
+                    && Math.abs(n.doubleValue()) <= Integer.MAX_VALUE) {
+                return n.intValue();
+            }
+            return null;
+        }
+
+        // ------------------------------------------------------- quests / items
+
+        private Map<String, Object> questAccept(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Map<String, Object> r = ok("quest_accept");
+            r.putAll(database.questAccept(requireInWorld(), Json.str(req, "questId")));
+            return r;
+        }
+
+        private Map<String, Object> questProgress(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Database.Character selected = requireInWorld();
+            Integer progress = intField(req, "progress");
+            if (progress == null) {
+                throw new Database.Rejected("invalid_progress",
+                        "Send progress as a whole number.");
+            }
+            Map<String, Object> r = ok("quest_progress");
+            r.putAll(database.questProgress(selected, Json.str(req, "questId"), progress));
+            return r;
+        }
+
+        private Map<String, Object> questComplete(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Map<String, Object> r = ok("quest_complete");
+            r.putAll(database.questComplete(requireInWorld(), Json.str(req, "questId")));
+            return r;
+        }
+
+        private Map<String, Object> questAbandon(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Map<String, Object> r = ok("quest_abandon");
+            r.putAll(database.questAbandon(requireInWorld(), Json.str(req, "questId")));
+            return r;
+        }
+
+        private Map<String, Object> itemUse(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Map<String, Object> r = ok("item_use");
+            r.putAll(database.itemUse(requireInWorld(), Json.str(req, "itemId")));
+            return r;
+        }
+
+        private Map<String, Object> itemDiscard(Map<String, Object> req)
+                throws Database.Rejected, IOException {
+            Database.Character selected = requireInWorld();
+            Integer quantity = req.containsKey("quantity") ? intField(req, "quantity") : 1;
+            if (quantity == null) {
+                throw new Database.Rejected("invalid_quantity",
+                        "Send quantity as a whole number.");
+            }
+            Map<String, Object> r = ok("item_discard");
+            r.putAll(database.itemDiscard(selected, Json.str(req, "itemId"), quantity));
             return r;
         }
 
@@ -416,9 +824,13 @@ public final class EverthawServer implements AutoCloseable {
             if (channel == null) {
                 channel = "global";
             }
-            if (!"global".equals(channel)) {
+            if (!"global".equals(channel) && !"zone".equals(channel)) {
                 return error("chat", "unknown_channel",
-                        "Only the \"global\" channel exists so far.");
+                        "Channels are \"global\" and \"zone\".");
+            }
+            if ("zone".equals(channel) && (!inWorld || character == null)) {
+                return error("chat", "not_in_world",
+                        "Zone chat needs a character in the world.");
             }
             String text = Json.str(req, "text");
             if (text == null || text.isBlank() || text.length() > 500
@@ -429,17 +841,27 @@ public final class EverthawServer implements AutoCloseable {
             Map<String, Object> event = ok("chat");
             event.put("event", true);
             event.put("channel", channel);
-            event.put("from", account.username);
+            // The character speaks once one is selected, as protocol v1 promised;
+            // before that (character select screen) it is the account name.
+            event.put("from", character != null ? character.name() : account.username);
+            if ("zone".equals(channel)) {
+                event.put("zoneId", database.zoneIdOf(character));
+            }
             event.put("text", text);
             event.put("time", System.currentTimeMillis());
-            int delivered = 0;
-            for (Session s : sessions) {
-                if (s != this && s.account != null) {
-                    try {
-                        s.send(event);
-                        delivered++;
-                    } catch (IOException e) {
-                        s.closeQuietly(); // dead peer; its own thread cleans up
+            int delivered;
+            if ("zone".equals(channel)) {
+                delivered = notifyZone(database.zoneIdOf(character), event);
+            } else {
+                delivered = 0;
+                for (Session s : sessions) {
+                    if (s != this && s.account != null) {
+                        try {
+                            s.send(event);
+                            delivered++;
+                        } catch (IOException e) {
+                            s.closeQuietly(); // dead peer; its own thread cleans up
+                        }
                     }
                 }
             }
@@ -454,8 +876,10 @@ public final class EverthawServer implements AutoCloseable {
             if (account == null) {
                 return notAuthenticated("logout");
             }
+            leaveWorldQuietly(); // saves the character and tells the zone
             log("Logged out: " + account.username);
             account = null;
+            character = null;
             return ok("logout");
         }
 

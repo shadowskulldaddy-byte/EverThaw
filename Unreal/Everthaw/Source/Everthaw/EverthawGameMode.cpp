@@ -13,6 +13,7 @@
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
+#include "EverthawActors.h"
 #include "EverthawCharacter.h"
 #include "EverthawData.h"
 #include "EverthawHUD.h"
@@ -66,12 +67,24 @@ void AEverthawGameMode::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	MarkerTime += DeltaSeconds;
 
-	if (!ObjectiveMarker || !GetWorld())
+	if (!GetWorld())
 	{
 		return;
 	}
 	AEverthawPlayerController* Controller =
 		GetWorld()->GetFirstPlayerController<AEverthawPlayerController>();
+	for (AEverthawQuestActor* QuestActor : QuestActors)
+	{
+		if (QuestActor)
+		{
+			QuestActor->SetActorHiddenInGame(!Controller ||
+				!Controller->IsObjectiveSlotActive(QuestActor->ZoneIndex, QuestActor->SlotIndex));
+		}
+	}
+	if (!ObjectiveMarker)
+	{
+		return;
+	}
 	FVector Objective = FVector::ZeroVector;
 	const bool bShow = Controller &&
 		Controller->GetScreen() == EEverthawScreen::Playing &&
@@ -100,6 +113,14 @@ void AEverthawGameMode::BuildWorld()
 	BuildShallows();
 	BuildVillage();
 	BuildLanternsAndPippa();
+	for (int32 ZoneIndex = 0; ZoneIndex < EverthawData::ZoneCount(); ++ZoneIndex)
+	{
+		if (ZoneIndex != 1) // the Shallows are authored above
+		{
+			BuildZone(ZoneIndex);
+		}
+	}
+	SpawnActors();
 
 	ObjectiveMarker = SpawnShape(TEXT("Cone"),
 		FVector(0.0, 0.0, 460.0), FVector(0.7, 0.7, 1.2),
@@ -380,20 +401,8 @@ void AEverthawGameMode::BuildLanternsAndPippa()
 		SpawnLanternPost(EverthawData::LanternLocation(Index));
 	}
 
-	// Pippa: teal Compact coat, festival hat, ledger under one arm.
-	// Her name is drawn by the HUD, which stays readable at any distance
-	// and needs no text-render asset or billboard component.
+	// Pippa herself is an AEverthawNPC (SpawnActors); this is her stamp desk.
 	const FVector Pippa = EverthawData::PippaLocation();
-	SpawnShape(TEXT("Cone"), Pippa + FVector(0.0, 0.0, 86.0),
-		FVector(0.85, 0.85, 1.72), FLinearColor(0.02f, 0.38f, 0.40f));
-	SpawnShape(TEXT("Sphere"), Pippa + FVector(0.0, 0.0, 182.0),
-		FVector(0.34, 0.34, 0.38), FLinearColor(0.62f, 0.42f, 0.30f), false);
-	SpawnShape(TEXT("Cone"), Pippa + FVector(0.0, 0.0, 228.0),
-		FVector(0.62, 0.62, 0.55), AmberColor, false);
-	SpawnShape(TEXT("Cube"), Pippa + FVector(-38.0, 30.0, 120.0),
-		FVector(0.10, 0.42, 0.55), FLinearColor(0.80f, 0.74f, 0.58f), false);
-
-	// Her stamp desk and a very official queue rope.
 	SpawnShape(TEXT("Cube"), Pippa + FVector(120.0, 160.0, 55.0),
 		FVector(1.6, 0.8, 1.1), DockColor);
 	SpawnShape(TEXT("Cube"), Pippa + FVector(120.0, 160.0, 118.0),
@@ -415,4 +424,195 @@ void AEverthawGameMode::RefreshQuestVisuals()
 				Flame->GetStaticMeshComponent(), bLit ? AmberColor : UnlitColor);
 		}
 	}
+}
+
+void AEverthawGameMode::BuildZone(int32 ZoneIndex)
+{
+	// One flat, walkable, themed island per zone. Flat on purpose, like the
+	// Shallows: no navmesh, no swimming, no way to get stuck, and the manual
+	// enemy/companion movement in EverthawActors.cpp is always valid.
+	const EverthawData::FZoneInfo Zone = EverthawData::GetZone(ZoneIndex);
+	const FVector C = EverthawData::ZoneCenter(ZoneIndex);
+
+	SpawnShape(TEXT("Cube"), C + FVector(0.0, 0.0, -60.0),
+		FVector(76.0, 58.0, 1.2), Zone.GroundColor);            // top at 0
+	SpawnShape(TEXT("Cube"), C + FVector(0.0, 0.0, 4.0),
+		FVector(68.0, 3.4, 0.08), Zone.PropColor, false);       // main road
+	SpawnShape(TEXT("Cylinder"), C + FVector(-2400.0, 0.0, 6.0),
+		FVector(5.0, 5.0, 0.12), Zone.AccentColor, false);      // landing pad
+
+	// Perimeter the player cannot jump: hedges, rubble, ice, or market rails
+	// depending only on the palette. The fall rescue stays as a backstop.
+	SpawnShape(TEXT("Cube"), C + FVector(3400.0, 0.0, 170.0), FVector(1.2, 52.0, 3.4), Zone.AccentColor);
+	SpawnShape(TEXT("Cube"), C + FVector(-3400.0, 0.0, 170.0), FVector(1.2, 52.0, 3.4), Zone.AccentColor);
+	SpawnShape(TEXT("Cube"), C + FVector(0.0, 2600.0, 170.0), FVector(69.0, 1.2, 3.4), Zone.AccentColor);
+	SpawnShape(TEXT("Cube"), C + FVector(0.0, -2600.0, 170.0), FVector(69.0, 1.2, 3.4), Zone.AccentColor);
+
+	// The landmark, north of the road, big enough to navigate by.
+	const FVector Landmark = C + FVector(-400.0, 2050.0, 0.0);
+	SpawnShape(TEXT("Cylinder"), Landmark + FVector(0.0, 0.0, 650.0),
+		FVector(2.2, 2.2, 13.0), Zone.PropColor);
+	SpawnShape(TEXT("Cone"), Landmark + FVector(0.0, 0.0, 1550.0),
+		FVector(4.2, 4.2, 5.0), Zone.AccentColor, false);
+	SpawnShape(TEXT("Sphere"), Landmark + FVector(0.0, 0.0, 1950.0),
+		FVector(1.1, 1.1, 1.1), AmberColor, false);
+
+	// Deterministic dressing, kept off the road and the landing.
+	static const FVector Spots[] =
+	{
+		FVector(-2600.0, 1500.0, 0.0), FVector(-1800.0, -1700.0, 0.0),
+		FVector(-900.0, 1200.0, 0.0),  FVector(-500.0, -2100.0, 0.0),
+		FVector(400.0, 2100.0, 0.0),   FVector(700.0, -700.0, 0.0),
+		FVector(1300.0, 1900.0, 0.0),  FVector(1700.0, -1900.0, 0.0),
+		FVector(2200.0, 1100.0, 0.0),  FVector(2700.0, -900.0, 0.0),
+		FVector(3000.0, 1900.0, 0.0),  FVector(-2900.0, -600.0, 0.0)
+	};
+	for (int32 Index = 0; Index < 12; ++Index)
+	{
+		SpawnZoneProp(ZoneIndex, C + Spots[Index], Index);
+	}
+
+	// Zone sign at the landing, like the Shallows road sign.
+	SpawnShape(TEXT("Cylinder"), C + FVector(-2150.0, 420.0, 150.0),
+		FVector(0.14, 0.14, 3.0), DarkWood);
+	SpawnShape(TEXT("Cube"), C + FVector(-2150.0, 420.0, 300.0),
+		FVector(2.6, 0.12, 0.6), Zone.PropColor, false);
+}
+
+void AEverthawGameMode::SpawnZoneProp(int32 ZoneIndex, const FVector& Base, int32 Variant)
+{
+	const EverthawData::FZoneInfo Zone = EverthawData::GetZone(ZoneIndex);
+	const double Tall = 420.0 + (Variant % 3) * 130.0;
+	switch (Zone.Motif)
+	{
+	case 0: // Solmere: purchased-spring houses and blossom trees
+		if (Variant % 2 == 0) { SpawnHouse(Base, Zone.PropColor, Zone.AccentColor); }
+		else { SpawnTree(Base, static_cast<float>(Tall)); }
+		break;
+	case 2: // Glasswood: stained-glass trunks, prism canopies
+		SpawnShape(TEXT("Cylinder"), Base + FVector(0.0, 0.0, Tall * 0.5),
+			FVector(0.4, 0.4, Tall / 100.0), Zone.PropColor);
+		SpawnShape(TEXT("Cone"), Base + FVector(0.0, 0.0, Tall + 260.0),
+			FVector(2.6, 2.6, 5.2), (Variant % 2) ? Zone.AccentColor : AmberColor, false);
+		break;
+	case 3: // Paused wars: gravestones and still banners
+		SpawnShape(TEXT("Cube"), Base + FVector(0.0, 0.0, 90.0),
+			FVector(0.9, 0.18, 1.8), Zone.PropColor);
+		SpawnShape(TEXT("Cylinder"), Base + FVector(160.0, 0.0, 240.0),
+			FVector(0.1, 0.1, 4.8), DarkWood);
+		SpawnShape(TEXT("Cube"), Base + FVector(300.0, 0.0, 400.0),
+			FVector(2.6, 0.06, 1.2), Zone.AccentColor, false);
+		break;
+	case 4: // Counting-house: drowned pillars and ledger stacks
+		SpawnShape(TEXT("Cylinder"), Base + FVector(0.0, 0.0, Tall * 0.5),
+			FVector(0.9, 0.9, Tall / 100.0), Zone.PropColor);
+		SpawnShape(TEXT("Cube"), Base + FVector(220.0, 80.0, 60.0),
+			FVector(1.4, 1.0, 1.2), Zone.AccentColor);
+		break;
+	case 5: // Cinderfall: furnace stacks and coal-hearts
+		SpawnShape(TEXT("Cylinder"), Base + FVector(0.0, 0.0, Tall * 0.5),
+			FVector(1.3, 1.3, Tall / 100.0), Zone.PropColor);
+		SpawnShape(TEXT("Sphere"), Base + FVector(0.0, 0.0, Tall + 90.0),
+			FVector(0.9, 0.9, 0.9), Zone.AccentColor, false);
+		break;
+	case 6: // Tollway: memory toll posts, hung with bottles
+		SpawnShape(TEXT("Cylinder"), Base + FVector(0.0, 0.0, 260.0),
+			FVector(0.14, 0.14, 5.2), DarkWood);
+		SpawnShape(TEXT("Cube"), Base + FVector(0.0, 0.0, 520.0),
+			FVector(2.2, 0.1, 0.14), DarkWood, false);
+		SpawnShape(TEXT("Sphere"), Base + FVector(-80.0, 0.0, 430.0),
+			FVector(0.32, 0.32, 0.45), Zone.AccentColor, false);
+		SpawnShape(TEXT("Sphere"), Base + FVector(80.0, 0.0, 400.0),
+			FVector(0.32, 0.32, 0.45), AmberColor, false);
+		break;
+	case 7: // Upside-Down Market: floating isles overhead, stalls below
+		SpawnShape(TEXT("Cone"), Base + FVector(0.0, 0.0, 1150.0),
+			FVector(4.5, 4.5, 3.2), Zone.PropColor, false, FRotator(180.0, 0.0, 0.0));
+		SpawnShape(TEXT("Cube"), Base + FVector(0.0, 0.0, 130.0),
+			FVector(2.4, 1.4, 2.6), DarkWood);
+		SpawnShape(TEXT("Cone"), Base + FVector(0.0, 0.0, 330.0),
+			FVector(3.0, 2.0, 1.0), (Variant % 2) ? Zone.AccentColor : AmberColor, false);
+		break;
+	case 8: // Salt Cathedral: leviathan ribs
+		SpawnShape(TEXT("Cylinder"), Base + FVector(0.0, 0.0, 420.0),
+			FVector(0.28, 0.28, 9.5), Zone.PropColor, true,
+			FRotator((Variant % 2) ? 32.0 : -32.0, 0.0, 0.0));
+		break;
+	case 9: // Frostline: ice teeth and customs crates
+		SpawnShape(TEXT("Cone"), Base + FVector(0.0, 0.0, Tall * 0.6),
+			FVector(1.8, 1.8, Tall / 55.0), Zone.PropColor);
+		SpawnShape(TEXT("Cube"), Base + FVector(240.0, 60.0, 55.0),
+			FVector(1.1, 1.1, 1.1), DarkWood);
+		break;
+	default:
+		SpawnTree(Base, static_cast<float>(Tall));
+		break;
+	}
+}
+
+void AEverthawGameMode::SpawnActors()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	for (int32 Index = 0; Index < EverthawData::NpcCount(); ++Index)
+	{
+		const EverthawData::FNpcInfo Info = EverthawData::GetNpc(Index);
+		const FVector Location = EverthawData::ZoneCenter(Info.ZoneIndex)
+			+ FVector(Info.OffsetX, Info.OffsetY, 0.0);
+		if (AEverthawNPC* Npc = World->SpawnActor<AEverthawNPC>(Location, FRotator(0.0, 180.0, 0.0)))
+		{
+			Npc->InitializeNpc(Index);
+			Npcs.Add(Npc);
+		}
+	}
+
+	for (int32 ZoneIndex = 0; ZoneIndex < EverthawData::ZoneCount(); ++ZoneIndex)
+	{
+		// The zone's enemy definitions, in table order.
+		TArray<int32> Types;
+		for (int32 Index = 0; Index < EverthawData::EnemyCount(); ++Index)
+		{
+			if (EverthawData::GetEnemy(Index).ZoneIndex == ZoneIndex)
+			{
+				Types.Add(Index);
+			}
+		}
+		for (int32 Slot = 0; Slot < 6 && Types.Num() > 0; ++Slot)
+		{
+			const FVector Home = EverthawData::EnemyHome(ZoneIndex, Slot);
+			if (AEverthawEnemy* Enemy = World->SpawnActor<AEverthawEnemy>(Home, FRotator(0.0, 180.0, 0.0)))
+			{
+				Enemy->InitializeEnemy(Types[Slot % Types.Num()], Home);
+				Enemies.Add(Enemy);
+			}
+		}
+		for (int32 Slot = 0; Slot < 3; ++Slot)
+		{
+			// Zone material caches, plus a tonic where a fight just happened.
+			const FString ItemId = (Slot == 2 || Types.Num() == 0)
+				? FString(TEXT("thaw_tonic"))
+				: FString(EverthawData::GetEnemy(Types[0]).LootItemId);
+			if (AEverthawPickup* Pickup = World->SpawnActor<AEverthawPickup>(
+				EverthawData::PickupLocation(ZoneIndex, Slot), FRotator::ZeroRotator))
+			{
+				Pickup->InitializePickup(ZoneIndex, Slot, ItemId);
+				Pickups.Add(Pickup);
+			}
+		}
+		for (int32 Slot = 0; Slot < 4; ++Slot)
+		{
+			if (AEverthawQuestActor* QuestActor = World->SpawnActor<AEverthawQuestActor>(
+				EverthawData::ObjectiveLocation(ZoneIndex, Slot), FRotator::ZeroRotator))
+			{
+				QuestActor->InitializeQuestActor(ZoneIndex, Slot);
+				QuestActors.Add(QuestActor);
+			}
+		}
+	}
+
+	Companion = World->SpawnActor<AEverthawCompanion>(
+		EverthawData::SpawnLocation() + FVector(-220.0, 180.0, 160.0), FRotator::ZeroRotator);
 }

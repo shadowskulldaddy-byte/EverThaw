@@ -13,7 +13,7 @@ class UStaticMeshComponent;
 // third-person spring-arm camera and a simple cloaked figure assembled from
 // engine basic shapes in BeginPlay. All input is fed in by
 // AEverthawPlayerController, so this class binds nothing itself.
-UCLASS()
+UCLASS(Blueprintable)
 class AEverthawCharacter : public ACharacter
 {
 	GENERATED_BODY()
@@ -24,6 +24,7 @@ public:
 	virtual void BeginPlay() override;
 
 	// Retints the cloak; called when a character is created or loaded.
+	UFUNCTION(BlueprintCallable, Category = "Everthaw")
 	void SetCloakColor(const FLinearColor& Color);
 
 private:

@@ -3,12 +3,13 @@ setlocal
 cd /d "%~dp0"
 where java >nul 2>nul
 if errorlevel 1 goto nojava
-if not exist out\com\everthaw\server\SmokeTest.class call build.bat
+call build.bat
 if errorlevel 1 exit /b 1
 echo Running the Everthaw smoke test.
-echo It starts its own throwaway server on a spare localhost port, registers
-echo test accounts, creates a character, chats between two clients, restarts
-echo the server, and checks everything survived. Your real data is untouched.
+echo It starts its own throwaway server on a spare localhost port and runs
+echo 81 checks: accounts, characters, entering the world, presence, zone
+echo chat, movement validation, quests, inventory, restart, abrupt
+echo disconnect, and old-save migration. Your real data is untouched.
 echo.
 java -cp out com.everthaw.server.SmokeTest %*
 echo.

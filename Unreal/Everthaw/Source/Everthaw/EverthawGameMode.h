@@ -7,16 +7,24 @@
 
 class AStaticMeshActor;
 class APlayerController;
+class AEverthawNPC;
+class AEverthawEnemy;
+class AEverthawCompanion;
+class AEverthawPickup;
+class AEverthawQuestActor;
 
-// Sets the pawn / controller / HUD classes and builds the Meltwater
-// Shallows opening at runtime from stock engine basic shapes.
+// Sets the pawn / controller / HUD classes and builds all ten zones at
+// runtime from stock engine basic shapes: the authored Meltwater Shallows
+// opening on the origin, plus nine data-driven themed islands 240 m apart
+// (EverthawData::GetZone), with their NPCs, enemies, loot caches, contract
+// objective actors, and the companion registered here for the controller.
 //
 // The project ships no .umap at all: the default map is the stock empty
 // /Engine/Maps/Entry, and everything the player sees is spawned here in
 // BeginPlay. That is a deliberate first-build choice, not the long-term
 // plan - real zones should become authored levels once this slice compiles
 // and plays, and this builder then shrinks to a fallback.
-UCLASS()
+UCLASS(Blueprintable)
 class AEverthawGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
@@ -33,7 +41,14 @@ public:
 
 	// Recolours lantern flames from quest state. Called by the player
 	// controller after loading, creating, or lighting a lantern.
+	UFUNCTION(BlueprintCallable, Category = "Everthaw")
 	void RefreshQuestVisuals();
+
+	const TArray<TObjectPtr<AEverthawNPC>>& GetNpcs() const { return Npcs; }
+	const TArray<TObjectPtr<AEverthawEnemy>>& GetEnemies() const { return Enemies; }
+	const TArray<TObjectPtr<AEverthawPickup>>& GetPickups() const { return Pickups; }
+	const TArray<TObjectPtr<AEverthawQuestActor>>& GetQuestActors() const { return QuestActors; }
+	AEverthawCompanion* GetCompanion() const { return Companion; }
 
 private:
 	void BuildWorld();
@@ -41,6 +56,9 @@ private:
 	void BuildShallows();
 	void BuildVillage();
 	void BuildLanternsAndPippa();
+	void BuildZone(int32 ZoneIndex);      // every zone except the Shallows
+	void SpawnZoneProp(int32 ZoneIndex, const FVector& Base, int32 Variant);
+	void SpawnActors();                   // NPCs/enemies/pickups/objectives/Tally
 
 	// Spawns one tinted basic shape. Scale is in shape units (1 = 100 cm).
 	// Returns nullptr if engine content is unavailable.
@@ -63,6 +81,21 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<AStaticMeshActor> ObjectiveMarker;
+
+	UPROPERTY()
+	TArray<TObjectPtr<AEverthawNPC>> Npcs;
+
+	UPROPERTY()
+	TArray<TObjectPtr<AEverthawEnemy>> Enemies;
+
+	UPROPERTY()
+	TArray<TObjectPtr<AEverthawPickup>> Pickups;
+
+	UPROPERTY()
+	TArray<TObjectPtr<AEverthawQuestActor>> QuestActors;
+
+	UPROPERTY()
+	TObjectPtr<AEverthawCompanion> Companion;
 
 	float MarkerTime = 0.0f;
 };

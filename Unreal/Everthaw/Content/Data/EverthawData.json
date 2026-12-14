@@ -1,175 +1,2201 @@
 {
   "game": "Everthaw - The City That Borrowed Summer",
-  "dataVersion": 1,
-  "note": "Original Everthaw design data for expansion. The playable UE5.9 opening mirrors the values it needs in Source/Everthaw/EverthawData.cpp so the first build does not depend on JSON loading or cooking; keep the two in sync.",
+  "dataVersion": 2,
+  "note": "Original Everthaw v0.2 complete-game foundation data. Runtime mirrors needed values in Source/Everthaw/EverthawData.cpp (no JSON/cooking dependency); keep in sync. Validate: python3 Content/Data/validate_everthaw_data.py",
   "pitch": "Three hundred years ago Solmere bought eternal spring from Winter itself, and the loan just came due. You are a Thawwarden: part hero, part debt negotiator, fighting auditors, smuggled snow, and a season that has come to collect - magic obeys paperwork, resurrection has a waiting room.",
   "currency": {
+    "id": "thawmarks",
     "name": "Thawmarks",
     "note": "Melt if hoarded."
   },
-  "zones": [
-    {
-      "name": "Solmere, the Purchased Summer",
-      "levels": "all",
-      "role": "hub",
-      "notes": "Eternal-spring city; snow is contraband."
-    },
-    {
-      "name": "The Meltwater Shallows",
-      "levels": "1-8",
-      "role": "tutorial / opening slice",
-      "notes": "Flooded coast, flood-farmers, boats between rooftops, spring festival, tide on an unpublished schedule.",
-      "implementedInSlice": true
-    },
-    {
-      "name": "The Glasswood",
-      "levels": "8-16",
-      "notes": "Stained-glass trees, liquid-light sap, the Hollow Trunk."
-    },
-    {
-      "name": "Graveyard of Paused Wars",
-      "levels": "16-24",
-      "notes": "Undead ceasefire; the Undertaker-General."
-    },
-    {
-      "name": "The Sunken Counting-House",
-      "levels": "20-28",
-      "notes": "Drowned contract vault; the missing final page."
-    },
-    {
-      "name": "Cinderfall Terraces",
-      "levels": "24-32",
-      "notes": "Volcanic terraces, unionized golems, heart-engine coal-hearts."
-    },
-    {
-      "name": "The Howling Tollway",
-      "levels": "32-40",
-      "notes": "Wind tolls paid in memories."
-    },
-    {
-      "name": "The Upside-Down Market",
-      "levels": "36-44",
-      "notes": "Floating isles; black-market winter."
-    },
-    {
-      "name": "The Salt Cathedral",
-      "levels": "40-48",
-      "notes": "Evaporated ocean; leviathan ribs."
-    },
-    {
-      "name": "The Frostline Frontier",
-      "levels": "48-60",
-      "notes": "Wall of blizzard, customs house, the final negotiation."
-    }
-  ],
-  "classes": [
-    {
-      "name": "Oathbound",
-      "role": "tank",
-      "notes": "Promises become armor."
-    },
-    {
-      "name": "Wallbreaker",
-      "role": "melee siege",
-      "notes": "Doors, walls and stubborn clauses are all just suggestions."
-    },
-    {
-      "name": "Ragewright",
-      "role": "melee fury",
-      "notes": "Pressure-gauge fury."
-    },
-    {
-      "name": "Riftknife",
-      "role": "portal rogue",
-      "notes": "Steps through the fine print."
-    },
-    {
-      "name": "Stormscribe",
-      "role": "weather mage",
-      "notes": "Writes weather clauses."
-    },
-    {
-      "name": "Hexbroker",
-      "role": "curse market",
-      "notes": "Buys curses low, sells them back at interest."
-    },
-    {
-      "name": "Gravechaplain",
-      "role": "healer",
-      "notes": "Negotiates with the dead."
-    },
-    {
-      "name": "Wildcontractor",
-      "role": "beast pacts",
-      "notes": "Animal contracts."
-    },
-    {
-      "name": "Songsmith",
-      "role": "music",
-      "notes": "Music retunes physics."
-    }
-  ],
+  "progression": {
+    "levelCap": 60,
+    "cumulativeXpForLevel": "60*(level-1)*level",
+    "note": "Campaign contract XP alone is tuned to reach each next contract; kills and loot are a cushion, not a grind."
+  },
+  "companion": {
+    "id": "tally",
+    "name": "Tally",
+    "title": "the ledger-moth",
+    "role": "Assigned Thawwarden companion: follows, zaps engaged foes, keeps the receipts.",
+    "dialogueHooks": [
+      "Tally files that under 'handled'.",
+      "Tally's wings spell a very small applause."
+    ]
+  },
   "factions": [
-    "Thawwardens",
-    "Winter Court of Auditors (Sister Cailin Voss)",
-    "Cinder Union",
-    "Meltwater Compact",
-    "Order of the Second Sunrise"
+    {
+      "id": "thawwardens",
+      "name": "Thawwardens",
+      "notes": "Part heroes, part debt negotiators, licensed to fight a season."
+    },
+    {
+      "id": "winter_auditors",
+      "name": "Winter Court of Auditors",
+      "notes": "Winter's collectors, led by Sister Cailin Voss. Polite. Punctual. Freezing."
+    },
+    {
+      "id": "cinder_union",
+      "name": "Cinder Union",
+      "notes": "Golems and furnace crews who keep the world's heart-engine honest."
+    },
+    {
+      "id": "meltwater_compact",
+      "name": "Meltwater Compact",
+      "notes": "Flood-farmers and tide-clerks who stamp first and swim later."
+    },
+    {
+      "id": "second_sunrise",
+      "name": "Order of the Second Sunrise",
+      "notes": "Chaplains who believe every ending deserves a negotiated dawn."
+    }
   ],
   "acts": [
     {
-      "act": "I",
+      "act": 1,
       "name": "The Bill Comes Due",
       "levels": "1-16"
     },
     {
-      "act": "II",
+      "act": 2,
       "name": "The Paused War",
       "levels": "16-28"
     },
     {
-      "act": "III",
+      "act": 3,
       "name": "Heat and Leverage",
       "levels": "24-40"
     },
     {
-      "act": "IV",
+      "act": 4,
       "name": "What the Sea Is Owed",
       "levels": "36-48"
     },
     {
-      "act": "V",
+      "act": 5,
       "name": "Stand at the Frostline",
-      "levels": "48-60",
-      "notes": "Pay, renegotiate, or tear up the contract."
+      "levels": "48-60"
     }
   ],
-  "quests": [
+  "zones": [
     {
-      "id": "lantern_law",
-      "name": "Lantern Law",
-      "zone": "The Meltwater Shallows",
-      "giver": "Pippa of the Meltwater Compact",
-      "implementedInSlice": true,
-      "stages": [
-        "Talk to Pippa on the dock",
-        "Light the three tide lanterns (low-tide, rooftop, festival)",
-        "Return to Pippa"
+      "id": "solmere",
+      "name": "Solmere, the Purchased Summer",
+      "minLevel": 1,
+      "maxLevel": 60,
+      "worldCenterCm": [
+        24000,
+        0,
+        0
       ],
-      "rewards": {
-        "experience": 120,
-        "thawmarks": 25
-      }
+      "motif": 0,
+      "palette": {
+        "ground": [
+          0.55,
+          0.48,
+          0.32
+        ],
+        "accent": [
+          0.85,
+          0.55,
+          0.1
+        ],
+        "prop": [
+          0.7,
+          0.62,
+          0.45
+        ]
+      },
+      "factionId": "thawwardens",
+      "landmark": "The Ledger Spire",
+      "notes": "Eternal-spring capital where snow is contraband and every blossom is itemised.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "meltwater_shallows",
+      "name": "The Meltwater Shallows",
+      "minLevel": 1,
+      "maxLevel": 8,
+      "worldCenterCm": [
+        0,
+        0,
+        0
+      ],
+      "motif": 1,
+      "palette": {
+        "ground": [
+          0.62,
+          0.5,
+          0.3
+        ],
+        "accent": [
+          0.05,
+          0.42,
+          0.45
+        ],
+        "prop": [
+          0.3,
+          0.18,
+          0.09
+        ]
+      },
+      "factionId": "meltwater_compact",
+      "landmark": "The three tide lanterns",
+      "notes": "Flood-farmers, boats between rooftops, and a tide on an unpublished schedule.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "glasswood",
+      "name": "The Glasswood",
+      "minLevel": 8,
+      "maxLevel": 16,
+      "worldCenterCm": [
+        48000,
+        0,
+        0
+      ],
+      "motif": 2,
+      "palette": {
+        "ground": [
+          0.1,
+          0.25,
+          0.22
+        ],
+        "accent": [
+          0.35,
+          0.16,
+          0.6
+        ],
+        "prop": [
+          0.1,
+          0.55,
+          0.6
+        ]
+      },
+      "factionId": "thawwardens",
+      "landmark": "The Hollow Trunk",
+      "notes": "Stained-glass trees with liquid-light sap and very sharp autumns.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "graveyard_paused_wars",
+      "name": "Graveyard of Paused Wars",
+      "minLevel": 16,
+      "maxLevel": 24,
+      "worldCenterCm": [
+        72000,
+        0,
+        0
+      ],
+      "motif": 3,
+      "palette": {
+        "ground": [
+          0.22,
+          0.24,
+          0.2
+        ],
+        "accent": [
+          0.45,
+          0.5,
+          0.42
+        ],
+        "prop": [
+          0.6,
+          0.62,
+          0.58
+        ]
+      },
+      "factionId": "second_sunrise",
+      "landmark": "The Ceasefire Bell",
+      "notes": "Armies that died mid-argument, still waiting for a ruling.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "sunken_counting_house",
+      "name": "The Sunken Counting-House",
+      "minLevel": 20,
+      "maxLevel": 28,
+      "worldCenterCm": [
+        96000,
+        0,
+        0
+      ],
+      "motif": 4,
+      "palette": {
+        "ground": [
+          0.08,
+          0.18,
+          0.22
+        ],
+        "accent": [
+          0.75,
+          0.68,
+          0.45
+        ],
+        "prop": [
+          0.25,
+          0.35,
+          0.38
+        ]
+      },
+      "factionId": "winter_auditors",
+      "landmark": "The Drowned Vault",
+      "notes": "A contract vault under black water. The final page is missing.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "cinderfall_terraces",
+      "name": "Cinderfall Terraces",
+      "minLevel": 24,
+      "maxLevel": 32,
+      "worldCenterCm": [
+        120000,
+        0,
+        0
+      ],
+      "motif": 5,
+      "palette": {
+        "ground": [
+          0.25,
+          0.1,
+          0.07
+        ],
+        "accent": [
+          0.9,
+          0.3,
+          0.05
+        ],
+        "prop": [
+          0.35,
+          0.18,
+          0.12
+        ]
+      },
+      "factionId": "cinder_union",
+      "landmark": "The Heart-Engine",
+      "notes": "Volcanic terraces, unionised golems, and coal-hearts on strike.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "howling_tollway",
+      "name": "The Howling Tollway",
+      "minLevel": 32,
+      "maxLevel": 40,
+      "worldCenterCm": [
+        144000,
+        0,
+        0
+      ],
+      "motif": 6,
+      "palette": {
+        "ground": [
+          0.35,
+          0.32,
+          0.28
+        ],
+        "accent": [
+          0.7,
+          0.75,
+          0.8
+        ],
+        "prop": [
+          0.2,
+          0.22,
+          0.28
+        ]
+      },
+      "factionId": "thawwardens",
+      "landmark": "The Memory Tolls",
+      "notes": "A wind-scoured road where the toll is paid in memories.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "upside_down_market",
+      "name": "The Upside-Down Market",
+      "minLevel": 36,
+      "maxLevel": 44,
+      "worldCenterCm": [
+        168000,
+        0,
+        0
+      ],
+      "motif": 7,
+      "palette": {
+        "ground": [
+          0.3,
+          0.2,
+          0.35
+        ],
+        "accent": [
+          0.9,
+          0.6,
+          0.1
+        ],
+        "prop": [
+          0.15,
+          0.45,
+          0.5
+        ]
+      },
+      "factionId": "winter_auditors",
+      "landmark": "The Inverted Exchange",
+      "notes": "Floating isles trading black-market winter by the crate.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "salt_cathedral",
+      "name": "The Salt Cathedral",
+      "minLevel": 40,
+      "maxLevel": 48,
+      "worldCenterCm": [
+        192000,
+        0,
+        0
+      ],
+      "motif": 8,
+      "palette": {
+        "ground": [
+          0.78,
+          0.76,
+          0.7
+        ],
+        "accent": [
+          0.55,
+          0.65,
+          0.7
+        ],
+        "prop": [
+          0.9,
+          0.88,
+          0.82
+        ]
+      },
+      "factionId": "second_sunrise",
+      "landmark": "The Leviathan Ribs",
+      "notes": "An evaporated ocean, sung back to sleep one tide at a time.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    },
+    {
+      "id": "frostline_frontier",
+      "name": "The Frostline Frontier",
+      "minLevel": 48,
+      "maxLevel": 60,
+      "worldCenterCm": [
+        216000,
+        0,
+        0
+      ],
+      "motif": 9,
+      "palette": {
+        "ground": [
+          0.82,
+          0.88,
+          0.95
+        ],
+        "accent": [
+          0.25,
+          0.45,
+          0.65
+        ],
+        "prop": [
+          0.6,
+          0.75,
+          0.9
+        ]
+      },
+      "factionId": "winter_auditors",
+      "landmark": "The Customs House of Winter",
+      "notes": "A wall of blizzard with a front desk. The final negotiation.",
+      "runtime": "Data-driven stock-shape layout built by AEverthawGameMode; travel from world map (M) once unlocked by campaign."
+    }
+  ],
+  "classes": [
+    {
+      "id": "oathbound",
+      "name": "Oathbound",
+      "role": "Tank",
+      "notes": "Promises become armor. Break your word, lose the plate.",
+      "stats": {
+        "baseHealth": 170,
+        "healthPerLevel": 19,
+        "basePower": 13,
+        "powerPerLevel": 3,
+        "armor": 10,
+        "resource": "Resolve",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "oathbound_1",
+          "name": "Sworn Strike",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 100,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.8,
+          "rangeCm": 520,
+          "notes": "A promise, delivered edge-first."
+        },
+        {
+          "id": "oathbound_2",
+          "name": "Clause of Thorns",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 85,
+          "resourceCost": 20,
+          "cooldownSeconds": 7,
+          "rangeCm": 650,
+          "notes": "Nearby foes learn what you swore."
+        },
+        {
+          "id": "oathbound_3",
+          "name": "Kept Word",
+          "effect": "guard",
+          "unlockLevel": 8,
+          "powerPercent": 220,
+          "resourceCost": 25,
+          "cooldownSeconds": 14,
+          "rangeCm": 0,
+          "notes": "Your word becomes a shield."
+        },
+        {
+          "id": "oathbound_4",
+          "name": "Unbroken Oath",
+          "effect": "area",
+          "unlockLevel": 16,
+          "powerPercent": 230,
+          "resourceCost": 45,
+          "cooldownSeconds": 24,
+          "rangeCm": 800,
+          "notes": "The whole contract, enforced at once."
+        }
+      ]
+    },
+    {
+      "id": "wallbreaker",
+      "name": "Wallbreaker",
+      "role": "Melee siege",
+      "notes": "Doors, walls and stubborn clauses are all just suggestions.",
+      "stats": {
+        "baseHealth": 150,
+        "healthPerLevel": 16,
+        "basePower": 15,
+        "powerPerLevel": 3,
+        "armor": 7,
+        "resource": "Momentum",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "wallbreaker_1",
+          "name": "Door Argument",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 115,
+          "resourceCost": 0,
+          "cooldownSeconds": 1.0,
+          "rangeCm": 500,
+          "notes": "Doors are suggestions."
+        },
+        {
+          "id": "wallbreaker_2",
+          "name": "Demolition Clause",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 110,
+          "resourceCost": 22,
+          "cooldownSeconds": 8,
+          "rangeCm": 650,
+          "notes": "Walls, clauses, formations: gone."
+        },
+        {
+          "id": "wallbreaker_3",
+          "name": "Rubble Coat",
+          "effect": "guard",
+          "unlockLevel": 8,
+          "powerPercent": 180,
+          "resourceCost": 22,
+          "cooldownSeconds": 14,
+          "rangeCm": 0,
+          "notes": "Wear the wall you broke."
+        },
+        {
+          "id": "wallbreaker_4",
+          "name": "Siege Signature",
+          "effect": "strike",
+          "unlockLevel": 16,
+          "powerPercent": 320,
+          "resourceCost": 45,
+          "cooldownSeconds": 22,
+          "rangeCm": 560,
+          "notes": "Signed with a battering ram."
+        }
+      ]
+    },
+    {
+      "id": "ragewright",
+      "name": "Ragewright",
+      "role": "Melee fury",
+      "notes": "A pressure gauge where a temper should be. Vent on enemies.",
+      "stats": {
+        "baseHealth": 145,
+        "healthPerLevel": 16,
+        "basePower": 15,
+        "powerPerLevel": 3,
+        "armor": 6,
+        "resource": "Pressure",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "ragewright_1",
+          "name": "Vent",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 110,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.7,
+          "rangeCm": 500,
+          "notes": "Pressure finds a target."
+        },
+        {
+          "id": "ragewright_2",
+          "name": "Boiler Psalm",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 105,
+          "resourceCost": 20,
+          "cooldownSeconds": 7,
+          "rangeCm": 620,
+          "notes": "Steam, in four-part harmony."
+        },
+        {
+          "id": "ragewright_3",
+          "name": "Second Wind Valve",
+          "effect": "heal",
+          "unlockLevel": 8,
+          "powerPercent": 170,
+          "resourceCost": 25,
+          "cooldownSeconds": 16,
+          "rangeCm": 0,
+          "notes": "Breathe out the damage."
+        },
+        {
+          "id": "ragewright_4",
+          "name": "Redline",
+          "effect": "area",
+          "unlockLevel": 16,
+          "powerPercent": 260,
+          "resourceCost": 45,
+          "cooldownSeconds": 24,
+          "rangeCm": 780,
+          "notes": "The gauge gives up first."
+        }
+      ]
+    },
+    {
+      "id": "riftknife",
+      "name": "Riftknife",
+      "role": "Portal rogue",
+      "notes": "Steps through the fine print and comes out behind you.",
+      "stats": {
+        "baseHealth": 120,
+        "healthPerLevel": 13,
+        "basePower": 16,
+        "powerPerLevel": 3,
+        "armor": 5,
+        "resource": "Ink",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "riftknife_1",
+          "name": "Fine Print",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 120,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.7,
+          "rangeCm": 540,
+          "notes": "Out of the margins, behind them."
+        },
+        {
+          "id": "riftknife_2",
+          "name": "Footnote Flurry",
+          "effect": "strike",
+          "unlockLevel": 3,
+          "powerPercent": 190,
+          "resourceCost": 20,
+          "cooldownSeconds": 6,
+          "rangeCm": 560,
+          "notes": "Small text, many cuts."
+        },
+        {
+          "id": "riftknife_3",
+          "name": "Elsewhere Clause",
+          "effect": "guard",
+          "unlockLevel": 8,
+          "powerPercent": 170,
+          "resourceCost": 22,
+          "cooldownSeconds": 14,
+          "rangeCm": 0,
+          "notes": "Briefly not where the blow lands."
+        },
+        {
+          "id": "riftknife_4",
+          "name": "Tear the Page",
+          "effect": "area",
+          "unlockLevel": 16,
+          "powerPercent": 250,
+          "resourceCost": 45,
+          "cooldownSeconds": 23,
+          "rangeCm": 750,
+          "notes": "Reality loses a paragraph."
+        }
+      ]
+    },
+    {
+      "id": "stormscribe",
+      "name": "Stormscribe",
+      "role": "Weather mage",
+      "notes": "Writes weather clauses in the sky and underlines them twice.",
+      "stats": {
+        "baseHealth": 110,
+        "healthPerLevel": 12,
+        "basePower": 16,
+        "powerPerLevel": 3,
+        "armor": 4,
+        "resource": "Ink",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "stormscribe_1",
+          "name": "Raincheck",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 105,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.9,
+          "rangeCm": 1500,
+          "notes": "Weather, postponed onto a foe."
+        },
+        {
+          "id": "stormscribe_2",
+          "name": "Underlined Twice",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 115,
+          "resourceCost": 24,
+          "cooldownSeconds": 8,
+          "rangeCm": 900,
+          "notes": "Lightning with emphasis."
+        },
+        {
+          "id": "stormscribe_3",
+          "name": "Fair Weather",
+          "effect": "heal",
+          "unlockLevel": 8,
+          "powerPercent": 180,
+          "resourceCost": 26,
+          "cooldownSeconds": 16,
+          "rangeCm": 0,
+          "notes": "A local forecast of recovery."
+        },
+        {
+          "id": "stormscribe_4",
+          "name": "Clause of Storms",
+          "effect": "area",
+          "unlockLevel": 16,
+          "powerPercent": 290,
+          "resourceCost": 50,
+          "cooldownSeconds": 26,
+          "rangeCm": 1000,
+          "notes": "The sky signs in full."
+        }
+      ]
+    },
+    {
+      "id": "hexbroker",
+      "name": "Hexbroker",
+      "role": "Curse market",
+      "notes": "Buys curses low, sells them back to their owners at interest.",
+      "stats": {
+        "baseHealth": 115,
+        "healthPerLevel": 12,
+        "basePower": 15,
+        "powerPerLevel": 3,
+        "armor": 4,
+        "resource": "Credit",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "hexbroker_1",
+          "name": "Margin Call",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 105,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.9,
+          "rangeCm": 1400,
+          "notes": "Their curse comes due."
+        },
+        {
+          "id": "hexbroker_2",
+          "name": "Interest Accrues",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 110,
+          "resourceCost": 22,
+          "cooldownSeconds": 8,
+          "rangeCm": 850,
+          "notes": "Everyone nearby owes more."
+        },
+        {
+          "id": "hexbroker_3",
+          "name": "Buy Back the Pain",
+          "effect": "heal",
+          "unlockLevel": 8,
+          "powerPercent": 190,
+          "resourceCost": 25,
+          "cooldownSeconds": 16,
+          "rangeCm": 0,
+          "notes": "Cheap at the price."
+        },
+        {
+          "id": "hexbroker_4",
+          "name": "Hostile Takeover",
+          "effect": "strike",
+          "unlockLevel": 16,
+          "powerPercent": 340,
+          "resourceCost": 50,
+          "cooldownSeconds": 24,
+          "rangeCm": 1500,
+          "notes": "You own their bad luck now."
+        }
+      ]
+    },
+    {
+      "id": "gravechaplain",
+      "name": "Gravechaplain",
+      "role": "Healer",
+      "notes": "Negotiates with the dead. Resurrection has a waiting room.",
+      "stats": {
+        "baseHealth": 125,
+        "healthPerLevel": 14,
+        "basePower": 14,
+        "powerPerLevel": 3,
+        "armor": 6,
+        "resource": "Grace",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "gravechaplain_1",
+          "name": "Last Rites, Draft",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 95,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.9,
+          "rangeCm": 1400,
+          "notes": "A first draft, firmly worded."
+        },
+        {
+          "id": "gravechaplain_2",
+          "name": "Waiting Room Bell",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 95,
+          "resourceCost": 22,
+          "cooldownSeconds": 8,
+          "rangeCm": 850,
+          "notes": "The dead look up from their magazines."
+        },
+        {
+          "id": "gravechaplain_3",
+          "name": "Negotiated Dawn",
+          "effect": "heal",
+          "unlockLevel": 8,
+          "powerPercent": 280,
+          "resourceCost": 28,
+          "cooldownSeconds": 14,
+          "rangeCm": 0,
+          "notes": "Death accepts your terms."
+        },
+        {
+          "id": "gravechaplain_4",
+          "name": "Second Sunrise",
+          "effect": "area",
+          "unlockLevel": 16,
+          "powerPercent": 240,
+          "resourceCost": 50,
+          "cooldownSeconds": 26,
+          "rangeCm": 950,
+          "notes": "Morning, again, on purpose."
+        }
+      ]
+    },
+    {
+      "id": "wildcontractor",
+      "name": "Wildcontractor",
+      "role": "Beast pacts",
+      "notes": "Every animal companion signed something. Most read it first.",
+      "stats": {
+        "baseHealth": 130,
+        "healthPerLevel": 14,
+        "basePower": 15,
+        "powerPerLevel": 3,
+        "armor": 6,
+        "resource": "Pact",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "wildcontractor_1",
+          "name": "Signed Talon",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 110,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.8,
+          "rangeCm": 1300,
+          "notes": "The hawk read the contract first."
+        },
+        {
+          "id": "wildcontractor_2",
+          "name": "Pack Addendum",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 110,
+          "resourceCost": 22,
+          "cooldownSeconds": 8,
+          "rangeCm": 850,
+          "notes": "Additional signatories arrive."
+        },
+        {
+          "id": "wildcontractor_3",
+          "name": "Den Mother Clause",
+          "effect": "heal",
+          "unlockLevel": 8,
+          "powerPercent": 200,
+          "resourceCost": 25,
+          "cooldownSeconds": 16,
+          "rangeCm": 0,
+          "notes": "Rest is in the agreement."
+        },
+        {
+          "id": "wildcontractor_4",
+          "name": "Migration",
+          "effect": "area",
+          "unlockLevel": 16,
+          "powerPercent": 270,
+          "resourceCost": 48,
+          "cooldownSeconds": 25,
+          "rangeCm": 950,
+          "notes": "Everything with wings, at once."
+        }
+      ]
+    },
+    {
+      "id": "songsmith",
+      "name": "Songsmith",
+      "role": "Music",
+      "notes": "Retunes physics one verse at a time. Gravity hums along.",
+      "stats": {
+        "baseHealth": 118,
+        "healthPerLevel": 13,
+        "basePower": 15,
+        "powerPerLevel": 3,
+        "armor": 5,
+        "resource": "Tempo",
+        "baseResource": 100
+      },
+      "abilities": [
+        {
+          "id": "songsmith_1",
+          "name": "Sharp Note",
+          "effect": "strike",
+          "unlockLevel": 1,
+          "powerPercent": 105,
+          "resourceCost": 0,
+          "cooldownSeconds": 0.8,
+          "rangeCm": 1400,
+          "notes": "Retunes one foe, painfully."
+        },
+        {
+          "id": "songsmith_2",
+          "name": "Chorus of Loose Stones",
+          "effect": "area",
+          "unlockLevel": 3,
+          "powerPercent": 110,
+          "resourceCost": 22,
+          "cooldownSeconds": 8,
+          "rangeCm": 880,
+          "notes": "Gravity hums along."
+        },
+        {
+          "id": "songsmith_3",
+          "name": "Lullaby in Triplicate",
+          "effect": "heal",
+          "unlockLevel": 8,
+          "powerPercent": 210,
+          "resourceCost": 25,
+          "cooldownSeconds": 15,
+          "rangeCm": 0,
+          "notes": "Filed under rest."
+        },
+        {
+          "id": "songsmith_4",
+          "name": "Finale Physics",
+          "effect": "area",
+          "unlockLevel": 16,
+          "powerPercent": 280,
+          "resourceCost": 50,
+          "cooldownSeconds": 26,
+          "rangeCm": 980,
+          "notes": "The verse where falling changes key."
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "thaw_tonic",
+      "name": "Thaw Tonic",
+      "kind": "consumable",
+      "notes": "Warm, amber, mildly legal. Restores health (H).",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 35
+    },
+    {
+      "id": "contraband_snow",
+      "name": "Contraband Snow",
+      "kind": "material",
+      "notes": "Evidence. Melting evidence, if you dawdle.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "liquid_light_sap",
+      "name": "Liquid-Light Sap",
+      "kind": "material",
+      "notes": "Glasswood sap. Do not shake near auditors.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "ceasefire_rivet",
+      "name": "Ceasefire Rivet",
+      "kind": "material",
+      "notes": "Held a war still for a century.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "drowned_ledger_leaf",
+      "name": "Drowned Ledger Leaf",
+      "kind": "material",
+      "notes": "The ink remembers being dry.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "coal_heart_shard",
+      "name": "Coal-Heart Shard",
+      "kind": "material",
+      "notes": "Still warm. Still union.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "bottled_memory",
+      "name": "Bottled Memory",
+      "kind": "material",
+      "notes": "Somebody's first snow. Handle gently.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "inverted_coin",
+      "name": "Inverted Coin",
+      "kind": "material",
+      "notes": "Falls up. Spends down.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "cathedral_salt",
+      "name": "Cathedral Salt",
+      "kind": "material",
+      "notes": "A whole ocean, remembered as seasoning.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "frostline_seal_wax",
+      "name": "Frostline Seal Wax",
+      "kind": "material",
+      "notes": "Winter's own wax, borrowed back.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
+    },
+    {
+      "id": "compact_stamp",
+      "name": "Compact Stamp",
+      "kind": "gear",
+      "notes": "Pippa's spare. Authority, in miniature.",
+      "powerBonus": 3,
+      "healthBonus": 15,
+      "healPercent": 0
+    },
+    {
+      "id": "ledger_spire_blade",
+      "name": "Ledger Spire Blade",
+      "kind": "gear",
+      "notes": "Balanced, like the books claim to be.",
+      "powerBonus": 7,
+      "healthBonus": 25,
+      "healPercent": 0
+    },
+    {
+      "id": "glasswood_prism",
+      "name": "Glasswood Prism",
+      "kind": "gear",
+      "notes": "Splits light and arguments.",
+      "powerBonus": 11,
+      "healthBonus": 40,
+      "healPercent": 0
+    },
+    {
+      "id": "paused_war_banner",
+      "name": "Paused War Banner",
+      "kind": "gear",
+      "notes": "Nobody charges under it. Nobody retreats either.",
+      "powerBonus": 15,
+      "healthBonus": 60,
+      "healPercent": 0
+    },
+    {
+      "id": "vault_counterweight",
+      "name": "Vault Counterweight",
+      "kind": "gear",
+      "notes": "Exactly as heavy as a missing page.",
+      "powerBonus": 19,
+      "healthBonus": 80,
+      "healPercent": 0
+    },
+    {
+      "id": "heart_engine_core",
+      "name": "Heart-Engine Core",
+      "kind": "gear",
+      "notes": "A coal-heart that chose you.",
+      "powerBonus": 24,
+      "healthBonus": 105,
+      "healPercent": 0
+    },
+    {
+      "id": "tollway_windkey",
+      "name": "Tollway Windkey",
+      "kind": "gear",
+      "notes": "Opens roads the wind closed.",
+      "powerBonus": 28,
+      "healthBonus": 125,
+      "healPercent": 0
+    },
+    {
+      "id": "market_gravity_broker",
+      "name": "Gravity Broker's Coat",
+      "kind": "gear",
+      "notes": "Tailored for falling in style.",
+      "powerBonus": 33,
+      "healthBonus": 150,
+      "healPercent": 0
+    },
+    {
+      "id": "leviathan_rib_charm",
+      "name": "Leviathan Rib Charm",
+      "kind": "gear",
+      "notes": "The sea, in miniature, on your side.",
+      "powerBonus": 38,
+      "healthBonus": 180,
+      "healPercent": 0
+    },
+    {
+      "id": "frostline_counter_seal",
+      "name": "Frostline Counter-Seal",
+      "kind": "gear",
+      "notes": "For signing back.",
+      "powerBonus": 44,
+      "healthBonus": 220,
+      "healPercent": 0
+    },
+    {
+      "id": "spring_itself",
+      "name": "A Receipt for Spring",
+      "kind": "quest",
+      "notes": "Paid, renegotiated, or torn - it is yours now.",
+      "powerBonus": 0,
+      "healthBonus": 0,
+      "healPercent": 0
     }
   ],
   "npcs": [
     {
+      "id": "pippa",
       "name": "Pippa",
-      "faction": "Meltwater Compact",
-      "zone": "The Meltwater Shallows",
-      "role": "Opening quest giver; holds the stamp."
+      "title": "of the Meltwater Compact",
+      "zoneId": "meltwater_shallows",
+      "factionId": "meltwater_compact",
+      "offsetCm": [
+        -1100,
+        350
+      ],
+      "color": [
+        0.02,
+        0.38,
+        0.4
+      ],
+      "dialogueHooks": [
+        "Festival is on, lanterns are lit, and nobody here owes",
+        "Winter anything this week. That is your doing."
+      ]
+    },
+    {
+      "id": "odessa_quill",
+      "name": "Odessa Quill",
+      "title": "Marshal of the Thawwardens",
+      "zoneId": "solmere",
+      "factionId": "thawwardens",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.02,
+        0.3,
+        0.45
+      ],
+      "dialogueHooks": [
+        "Solmere has three hundred years of spring and one week",
+        "of nerve left. Spend both carefully."
+      ]
+    },
+    {
+      "id": "bram_tallow",
+      "name": "Bram Tallow",
+      "title": "licensed thawmark changer",
+      "zoneId": "solmere",
+      "factionId": "thawwardens",
+      "offsetCm": [
+        -600,
+        -900
+      ],
+      "color": [
+        0.6,
+        0.35,
+        0.08
+      ],
+      "dialogueHooks": [
+        "Thawmarks melt if hoarded, friend. So do I, in this",
+        "purchased spring. Buy a tonic, live a little."
+      ]
+    },
+    {
+      "id": "ilya_vane",
+      "name": "Ilya Vane",
+      "title": "Glasswood sap-runner",
+      "zoneId": "glasswood",
+      "factionId": "thawwardens",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.35,
+        0.16,
+        0.6
+      ],
+      "dialogueHooks": [
+        "Mind the trees. They are beautiful, and they keep",
+        "every reflection they catch."
+      ]
+    },
+    {
+      "id": "general_moss",
+      "name": "General Moss",
+      "title": "the Undertaker-General",
+      "zoneId": "graveyard_paused_wars",
+      "factionId": "second_sunrise",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.3,
+        0.38,
+        0.28
+      ],
+      "dialogueHooks": [
+        "My armies paused mid-charge. A century on, they",
+        "mostly play cards and await a ruling."
+      ]
+    },
+    {
+      "id": "marin_vellum",
+      "name": "Marin Vellum",
+      "title": "drowned archivist",
+      "zoneId": "sunken_counting_house",
+      "factionId": "winter_auditors",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.15,
+        0.35,
+        0.42
+      ],
+      "dialogueHooks": [
+        "Everything here was filed twice: once in ink,",
+        "once in water. The water kept better records."
+      ]
+    },
+    {
+      "id": "juna_coalheart",
+      "name": "Juna Coalheart",
+      "title": "Cinder Union foreman",
+      "zoneId": "cinderfall_terraces",
+      "factionId": "cinder_union",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.65,
+        0.15,
+        0.05
+      ],
+      "dialogueHooks": [
+        "The golems are not striking against work. They are",
+        "striking against being spent like coal."
+      ]
+    },
+    {
+      "id": "asha_tollkeeper",
+      "name": "Asha",
+      "title": "keeper of the memory tolls",
+      "zoneId": "howling_tollway",
+      "factionId": "thawwardens",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.45,
+        0.5,
+        0.6
+      ],
+      "dialogueHooks": [
+        "The wind takes a memory per crossing. Choose one",
+        "you can spare, or it will choose for you."
+      ]
+    },
+    {
+      "id": "vex_parallax",
+      "name": "Vex Parallax",
+      "title": "gravity broker",
+      "zoneId": "upside_down_market",
+      "factionId": "winter_auditors",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.55,
+        0.2,
+        0.55
+      ],
+      "dialogueHooks": [
+        "Winter by the crate, spring by the bottle, gravity",
+        "on credit. You look like a serious buyer."
+      ]
+    },
+    {
+      "id": "rhea_salt",
+      "name": "Cantor Rhea",
+      "title": "of the Second Sunrise",
+      "zoneId": "salt_cathedral",
+      "factionId": "second_sunrise",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.75,
+        0.72,
+        0.62
+      ],
+      "dialogueHooks": [
+        "We sing the ocean to sleep so it does not remember",
+        "all at once what it is owed."
+      ]
+    },
+    {
+      "id": "boro_customs",
+      "name": "Chief Boro",
+      "title": "Frostline customs",
+      "zoneId": "frostline_frontier",
+      "factionId": "winter_auditors",
+      "offsetCm": [
+        -1500,
+        350
+      ],
+      "color": [
+        0.25,
+        0.4,
+        0.6
+      ],
+      "dialogueHooks": [
+        "Declare all seasons, weapons, and intentions.",
+        "Especially intentions. Hers are already declared."
+      ]
+    },
+    {
+      "id": "cailin_voss",
+      "name": "Sister Cailin Voss",
+      "title": "Winter Court of Auditors",
+      "zoneId": "frostline_frontier",
+      "factionId": "winter_auditors",
+      "offsetCm": [
+        1900,
+        0
+      ],
+      "color": [
+        0.88,
+        0.92,
+        1.0
+      ],
+      "dialogueHooks": [
+        "Thawwarden. Three hundred years, and you are the",
+        "first to arrive with the paperwork in order."
+      ]
+    },
+    {
+      "id": "solenne",
+      "name": "Prioress Solenne",
+      "title": "Order of the Second Sunrise",
+      "zoneId": "solmere",
+      "factionId": "second_sunrise",
+      "offsetCm": [
+        800,
+        1100
+      ],
+      "color": [
+        0.85,
+        0.65,
+        0.2
+      ],
+      "dialogueHooks": [
+        "Every ending deserves a negotiated dawn. Even",
+        "a city's. Especially a city's."
+      ]
+    },
+    {
+      "id": "tally_keeper",
+      "name": "Old Fen",
+      "title": "tide-clerk",
+      "zoneId": "meltwater_shallows",
+      "factionId": "meltwater_compact",
+      "offsetCm": [
+        600,
+        1200
+      ],
+      "color": [
+        0.2,
+        0.45,
+        0.35
+      ],
+      "dialogueHooks": [
+        "Tide is unpublished, but I read its handwriting.",
+        "Boats between rooftops by Thursday, mark me."
+      ]
     }
   ],
+  "enemies": [
+    {
+      "id": "snow_smuggler",
+      "name": "Snow Smuggler",
+      "zoneId": "meltwater_shallows",
+      "level": 3,
+      "health": 80,
+      "damage": 7,
+      "experience": 96,
+      "thawmarks": 12,
+      "lootItemId": "contraband_snow",
+      "lootChance": 0.55,
+      "color": [
+        0.75,
+        0.8,
+        0.85
+      ],
+      "scale": 1.0,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "tide_pinch",
+      "name": "Tide-Pinch Crab",
+      "zoneId": "meltwater_shallows",
+      "level": 4,
+      "health": 105,
+      "damage": 9,
+      "experience": 118,
+      "thawmarks": 14,
+      "lootItemId": "thaw_tonic",
+      "lootChance": 0.55,
+      "color": [
+        0.6,
+        0.2,
+        0.1
+      ],
+      "scale": 0.8,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "alley_frost_dealer",
+      "name": "Alley Frost Dealer",
+      "zoneId": "solmere",
+      "level": 5,
+      "health": 130,
+      "damage": 10,
+      "experience": 140,
+      "thawmarks": 16,
+      "lootItemId": "contraband_snow",
+      "lootChance": 0.55,
+      "color": [
+        0.7,
+        0.78,
+        0.88
+      ],
+      "scale": 1.0,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "runaway_audit",
+      "name": "Runaway Audit",
+      "zoneId": "solmere",
+      "level": 6,
+      "health": 160,
+      "damage": 12,
+      "experience": 162,
+      "thawmarks": 18,
+      "lootItemId": "thaw_tonic",
+      "lootChance": 0.55,
+      "color": [
+        0.85,
+        0.88,
+        0.92
+      ],
+      "scale": 1.05,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "glass_husk",
+      "name": "Glass Husk",
+      "zoneId": "glasswood",
+      "level": 11,
+      "health": 260,
+      "damage": 16,
+      "experience": 272,
+      "thawmarks": 28,
+      "lootItemId": "liquid_light_sap",
+      "lootChance": 0.55,
+      "color": [
+        0.3,
+        0.55,
+        0.65
+      ],
+      "scale": 1.1,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "sap_poacher",
+      "name": "Sap Poacher",
+      "zoneId": "glasswood",
+      "level": 13,
+      "health": 310,
+      "damage": 18,
+      "experience": 316,
+      "thawmarks": 32,
+      "lootItemId": "liquid_light_sap",
+      "lootChance": 0.55,
+      "color": [
+        0.35,
+        0.2,
+        0.55
+      ],
+      "scale": 1.0,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "paused_lancer",
+      "name": "Paused Lancer",
+      "zoneId": "graveyard_paused_wars",
+      "level": 19,
+      "health": 430,
+      "damage": 23,
+      "experience": 448,
+      "thawmarks": 44,
+      "lootItemId": "ceasefire_rivet",
+      "lootChance": 0.55,
+      "color": [
+        0.45,
+        0.5,
+        0.42
+      ],
+      "scale": 1.1,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "war_clerk_wraith",
+      "name": "War-Clerk Wraith",
+      "zoneId": "graveyard_paused_wars",
+      "level": 21,
+      "health": 480,
+      "damage": 25,
+      "experience": 492,
+      "thawmarks": 48,
+      "lootItemId": "ceasefire_rivet",
+      "lootChance": 0.55,
+      "color": [
+        0.6,
+        0.65,
+        0.7
+      ],
+      "scale": 1.0,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "drowned_counter",
+      "name": "Drowned Counter",
+      "zoneId": "sunken_counting_house",
+      "level": 24,
+      "health": 560,
+      "damage": 28,
+      "experience": 558,
+      "thawmarks": 54,
+      "lootItemId": "drowned_ledger_leaf",
+      "lootChance": 0.55,
+      "color": [
+        0.15,
+        0.35,
+        0.42
+      ],
+      "scale": 1.05,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "vault_eel",
+      "name": "Vault Eel",
+      "zoneId": "sunken_counting_house",
+      "level": 26,
+      "health": 620,
+      "damage": 30,
+      "experience": 602,
+      "thawmarks": 58,
+      "lootItemId": "drowned_ledger_leaf",
+      "lootChance": 0.55,
+      "color": [
+        0.1,
+        0.25,
+        0.3
+      ],
+      "scale": 0.9,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "strike_breaker_golem",
+      "name": "Strike-Breaker Golem",
+      "zoneId": "cinderfall_terraces",
+      "level": 29,
+      "health": 720,
+      "damage": 33,
+      "experience": 668,
+      "thawmarks": 64,
+      "lootItemId": "coal_heart_shard",
+      "lootChance": 0.55,
+      "color": [
+        0.4,
+        0.16,
+        0.08
+      ],
+      "scale": 1.35,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "cinder_imp",
+      "name": "Cinder Imp",
+      "zoneId": "cinderfall_terraces",
+      "level": 30,
+      "health": 660,
+      "damage": 32,
+      "experience": 690,
+      "thawmarks": 66,
+      "lootItemId": "coal_heart_shard",
+      "lootChance": 0.55,
+      "color": [
+        0.85,
+        0.3,
+        0.05
+      ],
+      "scale": 0.8,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "toll_wraith",
+      "name": "Toll Wraith",
+      "zoneId": "howling_tollway",
+      "level": 35,
+      "health": 820,
+      "damage": 37,
+      "experience": 800,
+      "thawmarks": 76,
+      "lootItemId": "bottled_memory",
+      "lootChance": 0.55,
+      "color": [
+        0.65,
+        0.72,
+        0.8
+      ],
+      "scale": 1.1,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "wind_bandit",
+      "name": "Wind Bandit",
+      "zoneId": "howling_tollway",
+      "level": 37,
+      "health": 880,
+      "damage": 39,
+      "experience": 844,
+      "thawmarks": 80,
+      "lootItemId": "bottled_memory",
+      "lootChance": 0.55,
+      "color": [
+        0.25,
+        0.28,
+        0.35
+      ],
+      "scale": 1.0,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "gravity_thief",
+      "name": "Gravity Thief",
+      "zoneId": "upside_down_market",
+      "level": 40,
+      "health": 960,
+      "damage": 42,
+      "experience": 910,
+      "thawmarks": 86,
+      "lootItemId": "inverted_coin",
+      "lootChance": 0.55,
+      "color": [
+        0.5,
+        0.22,
+        0.6
+      ],
+      "scale": 1.0,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "crate_winter",
+      "name": "Crate of Escaped Winter",
+      "zoneId": "upside_down_market",
+      "level": 42,
+      "health": 1040,
+      "damage": 44,
+      "experience": 954,
+      "thawmarks": 90,
+      "lootItemId": "contraband_snow",
+      "lootChance": 0.55,
+      "color": [
+        0.85,
+        0.9,
+        0.98
+      ],
+      "scale": 1.15,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "salt_choir_wraith",
+      "name": "Salt Choir Wraith",
+      "zoneId": "salt_cathedral",
+      "level": 45,
+      "health": 1120,
+      "damage": 47,
+      "experience": 1020,
+      "thawmarks": 96,
+      "lootItemId": "cathedral_salt",
+      "lootChance": 0.55,
+      "color": [
+        0.85,
+        0.84,
+        0.78
+      ],
+      "scale": 1.1,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "tide_debt",
+      "name": "Tide Debt",
+      "zoneId": "salt_cathedral",
+      "level": 47,
+      "health": 1200,
+      "damage": 49,
+      "experience": 1064,
+      "thawmarks": 100,
+      "lootItemId": "cathedral_salt",
+      "lootChance": 0.55,
+      "color": [
+        0.35,
+        0.5,
+        0.58
+      ],
+      "scale": 1.2,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "winter_auditor",
+      "name": "Winter Auditor",
+      "zoneId": "frostline_frontier",
+      "level": 51,
+      "health": 1320,
+      "damage": 53,
+      "experience": 1152,
+      "thawmarks": 108,
+      "lootItemId": "frostline_seal_wax",
+      "lootChance": 0.55,
+      "color": [
+        0.88,
+        0.92,
+        1.0
+      ],
+      "scale": 1.1,
+      "respawnSeconds": 25
+    },
+    {
+      "id": "blizzard_bailiff",
+      "name": "Blizzard Bailiff",
+      "zoneId": "frostline_frontier",
+      "level": 54,
+      "health": 1450,
+      "damage": 57,
+      "experience": 1218,
+      "thawmarks": 114,
+      "lootItemId": "frostline_seal_wax",
+      "lootChance": 0.55,
+      "color": [
+        0.6,
+        0.75,
+        0.92
+      ],
+      "scale": 1.25,
+      "respawnSeconds": 25
+    }
+  ],
+  "contracts": [
+    {
+      "id": "lantern_law",
+      "name": "Lantern Law",
+      "act": 1,
+      "zoneId": "meltwater_shallows",
+      "giverNpcId": "pippa",
+      "objectiveKind": "lanterns",
+      "objectiveCount": 3,
+      "recommendedLevel": 1,
+      "prerequisiteContractId": null,
+      "objective": "Light the three tide lanterns",
+      "dialogue": {
+        "offer": [
+          "Light our three tide lanterns and I will stamp the",
+          "Shallows 'occupied, festive, do not collect'."
+        ],
+        "complete": [
+          "Lit, witnessed, and filed. Solmere is next,",
+          "Thawwarden. Cailin Voss is asking for you by name."
+        ]
+      },
+      "rewards": {
+        "experience": 120,
+        "thawmarks": 25,
+        "itemId": "compact_stamp"
+      }
+    },
+    {
+      "id": "stamp_of_solmere",
+      "name": "The Stamp of Solmere",
+      "act": 1,
+      "zoneId": "solmere",
+      "giverNpcId": "odessa_quill",
+      "objectiveKind": "defeat",
+      "objectiveCount": 4,
+      "recommendedLevel": 3,
+      "prerequisiteContractId": "lantern_law",
+      "objective": "Defeat Solmere threats",
+      "dialogue": {
+        "offer": [
+          "Frost dealers are selling winter in my alleys, and",
+          "an audit has run away with legs. Clear them out."
+        ],
+        "complete": [
+          "The alleys are spring again. Now the hard part:",
+          "the original contract is missing its final page."
+        ]
+      },
+      "rewards": {
+        "experience": 3240,
+        "thawmarks": 90,
+        "itemId": "ledger_spire_blade"
+      }
+    },
+    {
+      "id": "sap_without_a_receipt",
+      "name": "Sap Without a Receipt",
+      "act": 1,
+      "zoneId": "glasswood",
+      "giverNpcId": "ilya_vane",
+      "objectiveKind": "collect",
+      "objectiveCount": 4,
+      "recommendedLevel": 9,
+      "prerequisiteContractId": "stamp_of_solmere",
+      "objective": "Collect liquid-light sap vials",
+      "dialogue": {
+        "offer": [
+          "The Hollow Trunk remembers every signature ever",
+          "lit beneath it. Bring me four vials of liquid light."
+        ],
+        "complete": [
+          "See that reflection? A second signatory, three",
+          "hundred years ago. The paused wars knew her."
+        ]
+      },
+      "rewards": {
+        "experience": 11040,
+        "thawmarks": 140,
+        "itemId": "glasswood_prism"
+      }
+    },
+    {
+      "id": "ceasefire_renewal",
+      "name": "Ceasefire Renewal",
+      "act": 2,
+      "zoneId": "graveyard_paused_wars",
+      "giverNpcId": "general_moss",
+      "objectiveKind": "attune",
+      "objectiveCount": 4,
+      "recommendedLevel": 17,
+      "prerequisiteContractId": "sap_without_a_receipt",
+      "objective": "Renew the ceasefire banners",
+      "dialogue": {
+        "offer": [
+          "My ceasefire expires at dusk, and both armies are",
+          "terrible losers. Renew the four banners, quickly."
+        ],
+        "complete": [
+          "Another century of cards, then. The woman you seek",
+          "filed her copy where the water keeps the books."
+        ]
+      },
+      "rewards": {
+        "experience": 10800,
+        "thawmarks": 190,
+        "itemId": "paused_war_banner"
+      }
+    },
+    {
+      "id": "missing_final_page",
+      "name": "The Missing Final Page",
+      "act": 2,
+      "zoneId": "sunken_counting_house",
+      "giverNpcId": "marin_vellum",
+      "objectiveKind": "collect",
+      "objectiveCount": 4,
+      "recommendedLevel": 22,
+      "prerequisiteContractId": "ceasefire_renewal",
+      "objective": "Recover drowned contract pages",
+      "dialogue": {
+        "offer": [
+          "Four pages drift in the vault, and one of them is",
+          "not like the others. Mind the counters; they count."
+        ],
+        "complete": [
+          "There. The final page was never lost, Thawwarden.",
+          "It was withheld - by Winter, and by us."
+        ]
+      },
+      "rewards": {
+        "experience": 7920,
+        "thawmarks": 240,
+        "itemId": "vault_counterweight"
+      }
+    },
+    {
+      "id": "undertakers_signature",
+      "name": "The Undertaker's Signature",
+      "act": 2,
+      "zoneId": "graveyard_paused_wars",
+      "giverNpcId": "general_moss",
+      "objectiveKind": "defeat",
+      "objectiveCount": 4,
+      "recommendedLevel": 25,
+      "prerequisiteContractId": "missing_final_page",
+      "objective": "Defeat graveyard threats",
+      "dialogue": {
+        "offer": [
+          "Auditors stir my paused armies to pressure the",
+          "city. Put the war back to sleep, and I will sign."
+        ],
+        "complete": [
+          "Signed, witnessed by ten thousand patient dead.",
+          "Take my name to the terraces. Heat is leverage."
+        ]
+      },
+      "rewards": {
+        "experience": 12240,
+        "thawmarks": 280,
+        "itemId": "thaw_tonic"
+      }
+    },
+    {
+      "id": "heart_engine_terms",
+      "name": "Heart-Engine Terms",
+      "act": 3,
+      "zoneId": "cinderfall_terraces",
+      "giverNpcId": "juna_coalheart",
+      "objectiveKind": "attune",
+      "objectiveCount": 4,
+      "recommendedLevel": 29,
+      "prerequisiteContractId": "undertakers_signature",
+      "objective": "Set the heart-engine valves",
+      "dialogue": {
+        "offer": [
+          "Set the four terrace valves to union terms and the",
+          "heart-engine stops burning golems for spring."
+        ],
+        "complete": [
+          "Warmth without theft. Remember that at the",
+          "Frostline: there was always another way to pay."
+        ]
+      },
+      "rewards": {
+        "experience": 18000,
+        "thawmarks": 340,
+        "itemId": "heart_engine_core"
+      }
+    },
+    {
+      "id": "memories_owed",
+      "name": "Memories Owed",
+      "act": 3,
+      "zoneId": "howling_tollway",
+      "giverNpcId": "asha_tollkeeper",
+      "objectiveKind": "collect",
+      "objectiveCount": 4,
+      "recommendedLevel": 34,
+      "prerequisiteContractId": "heart_engine_terms",
+      "objective": "Recover bottled memories",
+      "dialogue": {
+        "offer": [
+          "The tollway keeps what travellers paid. Four of",
+          "these memories belong to the first signatory."
+        ],
+        "complete": [
+          "She did not sell the city, Thawwarden. She bought",
+          "it time, and hid the price where only wind reads."
+        ]
+      },
+      "rewards": {
+        "experience": 16560,
+        "thawmarks": 400,
+        "itemId": "tollway_windkey"
+      }
+    },
+    {
+      "id": "howling_audit",
+      "name": "The Howling Audit",
+      "act": 3,
+      "zoneId": "howling_tollway",
+      "giverNpcId": "asha_tollkeeper",
+      "objectiveKind": "defeat",
+      "objectiveCount": 4,
+      "recommendedLevel": 38,
+      "prerequisiteContractId": "memories_owed",
+      "objective": "Defeat tollway threats",
+      "dialogue": {
+        "offer": [
+          "Winter sends wraiths to collect the road itself.",
+          "Refuse them, loudly, the way this road prefers."
+        ],
+        "complete": [
+          "The wind carries your name ahead of you now.",
+          "The market above will pretend not to know it."
+        ]
+      },
+      "rewards": {
+        "experience": 13680,
+        "thawmarks": 460,
+        "itemId": "thaw_tonic"
+      }
+    },
+    {
+      "id": "winter_by_the_crate",
+      "name": "Winter by the Crate",
+      "act": 4,
+      "zoneId": "upside_down_market",
+      "giverNpcId": "vex_parallax",
+      "objectiveKind": "collect",
+      "objectiveCount": 4,
+      "recommendedLevel": 41,
+      "prerequisiteContractId": "howling_audit",
+      "objective": "Seize crates of black-market winter",
+      "dialogue": {
+        "offer": [
+          "Four crates of escaped winter, Thawwarden. Seize",
+          "them and I will deny everything, beautifully."
+        ],
+        "complete": [
+          "You see? Winter leaks, spring leaks. The contract",
+          "was a sieve from the day it was signed."
+        ]
+      },
+      "rewards": {
+        "experience": 19920,
+        "thawmarks": 540,
+        "itemId": "market_gravity_broker"
+      }
+    },
+    {
+      "id": "what_the_sea_is_owed",
+      "name": "What the Sea Is Owed",
+      "act": 4,
+      "zoneId": "salt_cathedral",
+      "giverNpcId": "rhea_salt",
+      "objectiveKind": "attune",
+      "objectiveCount": 4,
+      "recommendedLevel": 45,
+      "prerequisiteContractId": "winter_by_the_crate",
+      "objective": "Wake the cathedral tide-bells",
+      "dialogue": {
+        "offer": [
+          "Wake the four tide-bells gently. The sea must hear",
+          "its own name before you bargain for the land."
+        ],
+        "complete": [
+          "The ocean is listening now, and it is not Winter's",
+          "witness. Go to the Frostline with a choir behind you."
+        ]
+      },
+      "rewards": {
+        "experience": 27600,
+        "thawmarks": 640,
+        "itemId": "leviathan_rib_charm"
+      }
+    },
+    {
+      "id": "customs_of_winter",
+      "name": "The Customs of Winter",
+      "act": 5,
+      "zoneId": "frostline_frontier",
+      "giverNpcId": "boro_customs",
+      "objectiveKind": "defeat",
+      "objectiveCount": 4,
+      "recommendedLevel": 50,
+      "prerequisiteContractId": "what_the_sea_is_owed",
+      "objective": "Defeat Frostline threats",
+      "dialogue": {
+        "offer": [
+          "Auditors and bailiffs, collecting early and off the",
+          "books. Clear my frontier and the desk is yours."
+        ],
+        "complete": [
+          "Declared, stamped, admitted. Sister Cailin Voss",
+          "will see you now. She has waited three centuries."
+        ]
+      },
+      "rewards": {
+        "experience": 24240,
+        "thawmarks": 760,
+        "itemId": "frostline_counter_seal"
+      }
+    },
+    {
+      "id": "stand_at_the_frostline",
+      "name": "Stand at the Frostline",
+      "act": 5,
+      "zoneId": "frostline_frontier",
+      "giverNpcId": "cailin_voss",
+      "objectiveKind": "attune",
+      "objectiveCount": 3,
+      "recommendedLevel": 54,
+      "prerequisiteContractId": "customs_of_winter",
+      "objective": "Read the three clause seals",
+      "dialogue": {
+        "offer": [
+          "Read the three clause seals aloud, Thawwarden:",
+          "the price, the term, and the name that was hidden."
+        ],
+        "complete": [
+          "Then you know everything I know. Pay, renegotiate,",
+          "or tear it up - but choose like someone who read it."
+        ]
+      },
+      "rewards": {
+        "experience": 33000,
+        "thawmarks": 1000,
+        "itemId": "spring_itself"
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "pay",
+      "name": "Pay the Debt",
+      "text": "Solmere pays in stored summers, coal-hearts given freely, and three centuries of interest. Spring becomes honest, and a little poorer, and entirely its own."
+    },
+    {
+      "id": "renegotiate",
+      "name": "Renegotiate the Seasons",
+      "text": "A new contract: winter visits, spring rests, nobody is owned. Cailin Voss signs with something almost like relief."
+    },
+    {
+      "id": "tear_up",
+      "name": "Tear Up the Contract",
+      "text": "Paper burns beautifully. The blizzard arrives to find a city that has learned furnaces, lanterns, and each other. Winter, uninvited, is only weather."
+    }
+  ],
+  "finalChoice": {
+    "contractId": "stand_at_the_frostline",
+    "endingIds": [
+      "pay",
+      "renegotiate",
+      "tear_up"
+    ]
+  },
+  "death": {
+    "waitingRoom": "Resurrection has a waiting room: take a ticket, wait to be called, pay a small thawmark fee if you can, wake at the zone landing."
+  },
   "server": {
     "transport": "TCP",
     "port": 7777,
@@ -183,6 +2209,6 @@
       "chat",
       "ping"
     ],
-    "status": "Optional Java server; UE slice is offline and does not connect (see EverthawServerLink.h)."
+    "status": "Optional Java server; UE build is offline and does not connect (see EverthawServerLink.h). Chat UI is local/system/quick-chat until wired."
   }
 }

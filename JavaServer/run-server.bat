@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 where java >nul 2>nul
 if errorlevel 1 goto nojava
-if not exist out\com\everthaw\server\EverthawServer.class call build.bat
+call build.bat
 if errorlevel 1 exit /b 1
 echo Starting Everthaw server. Settings are in server.properties.
 echo Default address: 127.0.0.1 port 7777. Press Ctrl+C to stop.

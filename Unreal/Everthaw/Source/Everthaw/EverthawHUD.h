@@ -12,7 +12,7 @@ class UFont;
 // engine's built-in fonts: boot, title, how to play, character creation,
 // loading, in-world HUD, dialogue, and pause. No UMG, no widget assets,
 // no textures, no font files - so the UI cannot fail to cook or load.
-UCLASS()
+UCLASS(Blueprintable)
 class AEverthawHUD : public AHUD
 {
 	GENERATED_BODY()
@@ -41,4 +41,9 @@ private:
 	void DrawPlaying(const AEverthawPlayerController* Controller, float W, float H);
 	void DrawDialogue(const AEverthawPlayerController* Controller, float W, float H);
 	void DrawPaused(const AEverthawPlayerController* Controller, float W, float H);
+	void DrawOverlay(const AEverthawPlayerController* Controller, float W, float H);
+	void DrawWaitingRoom(const AEverthawPlayerController* Controller, float W, float H);
+	void DrawFinalChoice(const AEverthawPlayerController* Controller, float W, float H);
+	void DrawEnding(const AEverthawPlayerController* Controller, float W, float H);
+	void DrawLines(const TArray<FString>& Lines, float X, float Y, float S, float LineHeight = 36.0f);
 };
