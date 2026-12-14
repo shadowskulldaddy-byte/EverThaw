@@ -1,0 +1,188 @@
+{
+  "game": "Everthaw - The City That Borrowed Summer",
+  "dataVersion": 1,
+  "note": "Original Everthaw design data for expansion. The playable UE5.9 opening mirrors the values it needs in Source/Everthaw/EverthawData.cpp so the first build does not depend on JSON loading or cooking; keep the two in sync.",
+  "pitch": "Three hundred years ago Solmere bought eternal spring from Winter itself, and the loan just came due. You are a Thawwarden: part hero, part debt negotiator, fighting auditors, smuggled snow, and a season that has come to collect - magic obeys paperwork, resurrection has a waiting room.",
+  "currency": {
+    "name": "Thawmarks",
+    "note": "Melt if hoarded."
+  },
+  "zones": [
+    {
+      "name": "Solmere, the Purchased Summer",
+      "levels": "all",
+      "role": "hub",
+      "notes": "Eternal-spring city; snow is contraband."
+    },
+    {
+      "name": "The Meltwater Shallows",
+      "levels": "1-8",
+      "role": "tutorial / opening slice",
+      "notes": "Flooded coast, flood-farmers, boats between rooftops, spring festival, tide on an unpublished schedule.",
+      "implementedInSlice": true
+    },
+    {
+      "name": "The Glasswood",
+      "levels": "8-16",
+      "notes": "Stained-glass trees, liquid-light sap, the Hollow Trunk."
+    },
+    {
+      "name": "Graveyard of Paused Wars",
+      "levels": "16-24",
+      "notes": "Undead ceasefire; the Undertaker-General."
+    },
+    {
+      "name": "The Sunken Counting-House",
+      "levels": "20-28",
+      "notes": "Drowned contract vault; the missing final page."
+    },
+    {
+      "name": "Cinderfall Terraces",
+      "levels": "24-32",
+      "notes": "Volcanic terraces, unionized golems, heart-engine coal-hearts."
+    },
+    {
+      "name": "The Howling Tollway",
+      "levels": "32-40",
+      "notes": "Wind tolls paid in memories."
+    },
+    {
+      "name": "The Upside-Down Market",
+      "levels": "36-44",
+      "notes": "Floating isles; black-market winter."
+    },
+    {
+      "name": "The Salt Cathedral",
+      "levels": "40-48",
+      "notes": "Evaporated ocean; leviathan ribs."
+    },
+    {
+      "name": "The Frostline Frontier",
+      "levels": "48-60",
+      "notes": "Wall of blizzard, customs house, the final negotiation."
+    }
+  ],
+  "classes": [
+    {
+      "name": "Oathbound",
+      "role": "tank",
+      "notes": "Promises become armor."
+    },
+    {
+      "name": "Wallbreaker",
+      "role": "melee siege",
+      "notes": "Doors, walls and stubborn clauses are all just suggestions."
+    },
+    {
+      "name": "Ragewright",
+      "role": "melee fury",
+      "notes": "Pressure-gauge fury."
+    },
+    {
+      "name": "Riftknife",
+      "role": "portal rogue",
+      "notes": "Steps through the fine print."
+    },
+    {
+      "name": "Stormscribe",
+      "role": "weather mage",
+      "notes": "Writes weather clauses."
+    },
+    {
+      "name": "Hexbroker",
+      "role": "curse market",
+      "notes": "Buys curses low, sells them back at interest."
+    },
+    {
+      "name": "Gravechaplain",
+      "role": "healer",
+      "notes": "Negotiates with the dead."
+    },
+    {
+      "name": "Wildcontractor",
+      "role": "beast pacts",
+      "notes": "Animal contracts."
+    },
+    {
+      "name": "Songsmith",
+      "role": "music",
+      "notes": "Music retunes physics."
+    }
+  ],
+  "factions": [
+    "Thawwardens",
+    "Winter Court of Auditors (Sister Cailin Voss)",
+    "Cinder Union",
+    "Meltwater Compact",
+    "Order of the Second Sunrise"
+  ],
+  "acts": [
+    {
+      "act": "I",
+      "name": "The Bill Comes Due",
+      "levels": "1-16"
+    },
+    {
+      "act": "II",
+      "name": "The Paused War",
+      "levels": "16-28"
+    },
+    {
+      "act": "III",
+      "name": "Heat and Leverage",
+      "levels": "24-40"
+    },
+    {
+      "act": "IV",
+      "name": "What the Sea Is Owed",
+      "levels": "36-48"
+    },
+    {
+      "act": "V",
+      "name": "Stand at the Frostline",
+      "levels": "48-60",
+      "notes": "Pay, renegotiate, or tear up the contract."
+    }
+  ],
+  "quests": [
+    {
+      "id": "lantern_law",
+      "name": "Lantern Law",
+      "zone": "The Meltwater Shallows",
+      "giver": "Pippa of the Meltwater Compact",
+      "implementedInSlice": true,
+      "stages": [
+        "Talk to Pippa on the dock",
+        "Light the three tide lanterns (low-tide, rooftop, festival)",
+        "Return to Pippa"
+      ],
+      "rewards": {
+        "experience": 120,
+        "thawmarks": 25
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "name": "Pippa",
+      "faction": "Meltwater Compact",
+      "zone": "The Meltwater Shallows",
+      "role": "Opening quest giver; holds the stamp."
+    }
+  ],
+  "server": {
+    "transport": "TCP",
+    "port": 7777,
+    "framing": "newline-delimited JSON",
+    "ops": [
+      "hello",
+      "register",
+      "login",
+      "create_character",
+      "list_characters",
+      "chat",
+      "ping"
+    ],
+    "status": "Optional Java server; UE slice is offline and does not connect (see EverthawServerLink.h)."
+  }
+}

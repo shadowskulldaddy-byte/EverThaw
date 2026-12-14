@@ -1,0 +1,13 @@
+{
+	"Category": "Games",
+	"Description": "Everthaw - The City That Borrowed Summer. A runtime-generated Unreal Engine 5.9 C++ first playable slice. Requires Unreal Engine 5.9; do not open with 5.3.",
+	"EngineAssociation": "5.9",
+	"FileVersion": 3,
+	"Modules": [
+		{
+			"LoadingPhase": "Default",
+			"Name": "Everthaw",
+			"Type": "Runtime"
+		}
+	]
+}

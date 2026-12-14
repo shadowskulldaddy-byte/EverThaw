@@ -1,0 +1,31 @@
+# Unreal
+Unreal/Everthaw/Binaries/
+Unreal/Everthaw/DerivedDataCache/
+Unreal/Everthaw/Intermediate/
+Unreal/Everthaw/Saved/
+Unreal/Everthaw/.vs/
+*.sln
+*.suo
+*.user
+*.opensdf
+*.sdf
+*.VC.db
+
+# Fab downloads and installer state (do not redistribute Fab assets)
+FabFreeInventory.*
+FabFreeSummary.txt
+FabFreeInstallState.json
+FabFreeInstallReport.txt
+FabMcpDiagnostic.json
+
+# Java
+*.class
+JavaServer/out/
+JavaServer/data/*
+!JavaServer/data/.keep
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

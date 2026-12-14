@@ -1,0 +1,36 @@
+EVERTHAW — FAB FREE CONTENT COMMAND FOR UNREAL ENGINE 5.9
+
+Where to use it
+1. Open Everthaw in Unreal Engine 5.9 on Windows. Do not use 5.3.
+2. Make a backup copy of the project first.
+3. In Edit > Plugins, make sure Fab, Unreal Assistant, Unreal MCP, and the toolsets are enabled. Restart the editor if asked.
+4. Sign in to Fab in the editor.
+5. Open Window > Unreal Assistant and paste everything between COMMAND START and COMMAND END.
+
+COMMAND START
+Use Epic's official FabToolset only. Do not use unofficial Fab downloaders, private web endpoints, scripts that scrape fab.com, or my credentials outside the editor's Fab sign-in.
+
+Goal: inventory every currently free Fab listing that can be installed into this Unreal Engine 5.9 project, show me the full scope before downloading, and only after I confirm, install the eligible items safely and resumably.
+
+Phase 1 — Inventory only; download nothing yet:
+- Read the live FabToolset tool schemas first; do not guess parameter names.
+- Page through FabToolset.FabToolset.SearchFabListings with bFreeOnly=true until there is no next cursor. Use a stable sort and de-duplicate by listingId.
+- Also page through SearchFabMyLibrary so you can mark items I already own or have installed.
+- For every listing, record listingId, title, seller, license/tier and exact price if available, installable status, every install option, asset format, supported engine versions, type (asset pack, code plugin, complete project, Megascans/model/files, other), and download size if the tool exposes it. If size is not exposed, write UNKNOWN; never invent it.
+- Eligible for this project means all of these: exact price is zero for the license tier I confirm, installable=true, an unreal-engine install option exists, that option supports UE 5.9, and it is project content rather than a complete project. Put code plugins, complete projects, non-UE file formats, incompatible versions, paid/ambiguous licenses, and non-installable items in separate lists; do not silently include them.
+- Save the inventory as FabFreeInventory.csv and FabFreeInventory.json in the project root, plus FabFreeSummary.txt with counts by category, known total size, number with unknown size, free disk space, and the first 25 eligible titles.
+- Stop after Phase 1 and ask me to confirm the license tier and exact scope. Never buy anything, start checkout, accept a license for me, or install a paid item.
+
+Phase 2 — Only after my explicit confirmation in this editor session:
+- Re-check that each item is still exactly free and UE 5.9-installable immediately before installing it. Skip and log anything that changed.
+- Install one listing at a time with FabToolset.FabToolset.InstallFabListing, preferring the UE 5.9 unreal-engine install option. InstallFabListing is fire-and-forget, so wait for the editor log to show the Fab workflow completed for that listingId before starting the next one. If it asks to choose a file, stop and ask me unless there is one unambiguous UE 5.9 project-content option.
+- Keep FabFreeInstallState.json in the project root with pending, completed, skipped, and failed listingIds so the run can resume without duplicates.
+- Stop before free disk space falls below 100 GB, on any login/license/payment prompt, missing-plugin restart prompt, repeated failure, rate limit, or project corruption warning. Do not enable unknown plugins or restart unattended.
+- After each batch of 10, report completed/skipped/failed counts, disk used, and free disk space. Do not delete or move existing Everthaw content.
+- At the end, verify completed items from the editor log and Content Browser/asset registry, and write FabFreeInstallReport.txt. Do not call an item installed merely because the download was handed to the editor.
+COMMAND END
+
+Important
+- "All free Fab content" is thousands of listings and includes incompatible, duplicate, plugin, complete-project, and non-Unreal items. The inventory/confirmation step is there so one command does not fill the laptop or break Everthaw.
+- Limited-time free items can change price. The command re-checks price before each install.
+- Keep the editor and laptop awake during installs. Do not expose Unreal MCP beyond localhost.
